@@ -1,43 +1,49 @@
 /* =========================================================
    Calculadora de notas · estilos
+   Estilo estándar, con la terminación de Apple, Notion y Linear
    ========================================================= */
 
 /* ---------- Variables de diseño ---------- */
 :root {
-    /* Colores */
-    --fondo: oklch(96.6% 0.018 68);           /* damasco muy suave */
-    --superficie: oklch(99.6% 0.004 68);      /* tarjetas */
-    --superficie-hundida: oklch(97.4% 0.012 68);
-    --texto: oklch(26% 0.025 50);
-    --texto-suave: oklch(47% 0.03 55);
-    --borde: oklch(91% 0.016 62);
-    --borde-fuerte: oklch(80% 0.025 60);
+    /* Fondos */
+    --fondo: #f5f5f7;
+    --superficie: #ffffff;
+    --superficie-suave: #f7f7f8;
+    --superficie-hover: #f0f0f2;
 
-    /* Color de acción: solo en cosas que se pueden apretar */
-    --accion: oklch(51% 0.2 262);
-    --accion-hover: oklch(45% 0.2 262);
-    --accion-suave: oklch(94.5% 0.03 262);
+    /* Texto */
+    --texto: #1d1d1f;
+    --texto-suave: #6e6e73;
+    --texto-tenue: #8e8e93;
+
+    /* Líneas */
+    --linea: rgb(0 0 0 / 0.08);
+    --linea-fuerte: rgb(0 0 0 / 0.16);
+    --borde-campo: #d2d2d7;
+
+    /* Azul: solo para acciones y foco */
+    --accion: #0a66e4;
+    --accion-hover: #0957c3;
+    --accion-suave: rgb(10 102 228 / 0.1);
+    --anillo-foco: 0 0 0 3px rgb(10 102 228 / 0.22);
 
     /* Colores con significado */
-    --exito: oklch(46% 0.12 152);
-    --exito-suave: oklch(95% 0.04 152);
-    --peligro: oklch(50% 0.18 27);
-    --peligro-suave: oklch(95.5% 0.03 27);
+    --exito: #1a7f37;
+    --exito-suave: #eaf6ec;
+    --peligro: #d1242f;
+    --peligro-suave: #fdeeee;
 
     /* Formas */
-    --radio-tarjeta: 1.5rem;
-    --radio-bloque: 1.125rem;
-    --radio-control: 0.875rem;
-    --sombra-tarjeta:
-        0 1px 2px oklch(40% 0.05 50 / 0.06),
-        0 10px 28px -12px oklch(40% 0.07 50 / 0.18);
+    --radio-tarjeta: 16px;
+    --radio-grupo: 12px;
+    --radio-campo: 8px;
+    --sombra-tarjeta: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px -8px rgb(0 0 0 / 0.08);
 
     /* Movimiento (curvas de Emil Kowalski) */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-    /* Tipografía */
-    --fuente: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Letra del sistema: San Francisco en Apple, Segoe UI en Windows */
+    --fuente: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
 
     color-scheme: light;
 }
@@ -59,16 +65,15 @@ body {
     background: var(--fondo);
     color: var(--texto);
     font-family: var(--fuente);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-    background: var(--accion-suave);
-    color: var(--texto);
+    background: rgb(10 102 228 / 0.18);
 }
 
 h1,
@@ -100,7 +105,7 @@ input {
 }
 
 input::placeholder {
-    color: var(--texto-suave);
+    color: var(--texto-tenue);
     opacity: 1;
 }
 
@@ -114,12 +119,12 @@ input::placeholder {
 }
 
 .icono {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 18px;
+    height: 18px;
     flex: none;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.25;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -127,66 +132,74 @@ input::placeholder {
 /* ---------- Estructura de la página ---------- */
 .cabecera,
 .contenido {
-    width: min(100% - 2rem, 40rem);
+    width: min(100% - 32px, 42rem);
     margin-inline: auto;
 }
 
 .cabecera {
-    padding-block: 2.5rem 1.5rem;
+    padding-block: 48px 20px;
 }
 
 .cabecera h1 {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
 }
 
 .cabecera-texto {
-    margin-top: 0.25rem;
+    margin-top: 6px;
     color: var(--texto-suave);
 }
 
 .contenido {
     /* espacio para que la barra inferior no tape el último ramo */
-    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
 }
 
 .lista-ramos {
     display: grid;
-    gap: 1.25rem;
+    gap: 20px;
 }
 
 /* ---------- Estado vacío ---------- */
 .vacio {
-    padding: 1.75rem;
-    border: 2px dashed var(--borde-fuerte);
-    border-radius: var(--radio-tarjeta);
     display: grid;
-    gap: 0.875rem;
+    gap: 12px;
+    padding: 28px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-tarjeta);
     color: var(--texto-suave);
 }
 
 .vacio h2 {
     color: var(--texto);
-    font-size: 1.25rem;
-    font-weight: 800;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
 }
 
 .vacio-ejemplo {
-    display: grid;
-    gap: 0.375rem;
-    max-width: 20rem;
+    max-width: 22rem;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-grupo);
+    overflow: hidden;
 }
 
 .vacio-ejemplo li {
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem 0.875rem;
-    background: var(--superficie);
-    border-radius: var(--radio-control);
+    padding: 10px 14px;
     color: var(--texto);
-    font-weight: 600;
+}
+
+.vacio-ejemplo li + li {
+    border-top: 1px solid var(--linea);
+}
+
+.vacio-ejemplo li span:last-child {
+    color: var(--texto-suave);
 }
 
 /* ---------- Botones ---------- */
@@ -194,15 +207,15 @@ input::placeholder {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 3rem;
-    padding: 0 1.25rem;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 999px;
-    font-weight: 700;
+    border-radius: 10px;
+    font-weight: 600;
     transition:
         transform 160ms var(--ease-out),
-        background-color 200ms ease;
+        background-color 150ms ease;
 }
 
 .boton:active {
@@ -211,8 +224,8 @@ input::placeholder {
 
 .boton-principal {
     background: var(--accion);
-    color: oklch(99% 0.01 262);
-    box-shadow: 0 6px 18px -6px oklch(45% 0.2 262 / 0.55);
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 20px -8px rgb(10 102 228 / 0.6);
 }
 
 .boton-suave {
@@ -223,17 +236,17 @@ input::placeholder {
 .boton-icono {
     display: inline-grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
-    color: var(--texto-suave);
+    color: var(--texto-tenue);
     transition:
         transform 160ms var(--ease-out),
-        background-color 200ms ease,
-        color 200ms ease;
+        background-color 150ms ease,
+        color 150ms ease;
 }
 
 .boton-icono:active {
@@ -250,7 +263,7 @@ input::placeholder {
     }
 
     .boton-icono:hover {
-        background: var(--superficie-hundida);
+        background: var(--superficie-hover);
         color: var(--texto);
     }
 }
@@ -261,24 +274,26 @@ input::placeholder {
     inset: auto 0 0 0;
     display: flex;
     justify-content: center;
-    padding: 1.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--fondo) 55%, oklch(96.6% 0.018 68 / 0));
+    padding: 28px 16px calc(16px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--fondo) 50%, rgb(245 245 247 / 0));
     pointer-events: none;
 }
 
 .barra-inferior .boton {
     pointer-events: auto;
-    min-height: 3.5rem;
-    padding-inline: 1.75rem;
-    font-size: 1.0625rem;
+    min-height: 50px;
+    padding-inline: 24px;
+    border-radius: 999px;
+    font-size: 16px;
 }
 
 /* ---------- Tarjeta de ramo ---------- */
 .ramo {
     display: grid;
-    gap: 1rem;
-    padding: 1.25rem;
+    gap: 16px;
+    padding: 20px;
     background: var(--superficie);
+    border: 1px solid var(--linea);
     border-radius: var(--radio-tarjeta);
     box-shadow: var(--sombra-tarjeta);
 }
@@ -286,62 +301,67 @@ input::placeholder {
 .ramo-cabecera {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
-/* Campos que parecen texto hasta que los tocas */
+/* Nombres: parecen texto, pero al pasar o tocar muestran su campo */
 .ramo-nombre,
 .evaluacion-nombre {
+    /* width: 0 + flex: 1 = ocupa el espacio que sobra, sin empujar lo demás */
     flex: 1;
-    border: 1.5px solid transparent;
-    border-radius: var(--radio-control);
+    width: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radio-campo);
     background: transparent;
     transition:
-        border-color 200ms ease,
-        background-color 200ms ease;
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
 }
 
 .ramo-nombre {
-    padding: 0.25rem 0.5rem;
-    margin-left: -0.5rem;
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    padding: 4px 8px;
+    margin-left: -9px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
 }
 
 .evaluacion-nombre {
-    padding: 0.375rem 0.5rem;
-    margin-left: -0.5rem;
-    font-weight: 700;
+    padding: 5px 8px;
+    margin-left: -9px;
+    font-weight: 500;
 }
 
 .ramo-nombre:focus,
 .evaluacion-nombre:focus {
     outline: none;
-    border-color: var(--accion);
     background: var(--superficie);
+    border-color: var(--accion);
+    box-shadow: var(--anillo-foco);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .ramo-nombre:hover:not(:focus),
     .evaluacion-nombre:hover:not(:focus) {
-        border-color: var(--borde);
+        background: var(--superficie-hover);
     }
 }
 
-/* Botón de eliminar ramo: dos toques (el primero pide confirmar) */
+/* Eliminar ramo: dos toques (el primero pide confirmar) */
 .ramo-eliminar {
     width: auto;
-    min-width: 2.5rem;
-    padding-inline: 0.625rem;
-    gap: 0.375rem;
+    min-width: 32px;
+    padding-inline: 7px;
+    gap: 6px;
     display: inline-flex;
+    align-items: center;
 }
 
 .ramo-eliminar-texto {
     display: none;
-    font-size: 0.875rem;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .ramo-eliminar[data-confirmar="true"] {
@@ -356,34 +376,34 @@ input::placeholder {
 /* ---------- Estado del ramo (la respuesta) ---------- */
 .estado {
     display: grid;
-    gap: 0.125rem;
-    padding: 1rem 1.125rem;
-    border-radius: var(--radio-bloque);
-    background: var(--superficie-hundida);
+    gap: 2px;
+    padding: 16px;
+    border-radius: var(--radio-grupo);
+    background: var(--superficie-suave);
     transition: background-color 250ms ease;
 }
 
 .estado-etiqueta {
-    font-size: 0.9375rem;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--texto-suave);
 }
 
 .estado-valor {
-    font-size: 2.75rem;
-    font-weight: 800;
+    font-size: 40px;
+    font-weight: 700;
     line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     transition: color 250ms ease;
 }
 
 .estado-detalle {
-    font-size: 0.9375rem;
+    font-size: 13px;
     color: var(--texto-suave);
 }
 
 .estado[data-tipo="vacio"] .estado-valor {
-    color: var(--borde-fuerte);
+    color: var(--borde-campo);
 }
 
 .estado[data-tipo="aprobado"],
@@ -407,14 +427,14 @@ input::placeholder {
 /* ---------- Medidor de ponderaciones ---------- */
 .ponderacion {
     display: grid;
-    gap: 0.375rem;
+    gap: 6px;
 }
 
 .medidor {
     position: relative;
-    height: 0.5rem;
+    height: 6px;
     border-radius: 999px;
-    background: var(--superficie-hundida);
+    background: var(--superficie-hover);
     overflow: hidden;
 }
 
@@ -429,7 +449,7 @@ input::placeholder {
 }
 
 .medidor-total {
-    background: var(--borde-fuerte);
+    background: var(--borde-campo);
 }
 
 .medidor-con-nota {
@@ -441,59 +461,84 @@ input::placeholder {
 }
 
 .ponderacion-texto {
-    font-size: 0.875rem;
+    font-size: 12px;
     color: var(--texto-suave);
 }
 
 .ponderacion[data-estado="sobra"] .ponderacion-texto {
     color: var(--peligro);
-    font-weight: 700;
+    font-weight: 600;
 }
 
-/* ---------- Evaluaciones ---------- */
+/* ---------- Evaluaciones: una lista agrupada ---------- */
 .evaluaciones {
-    display: grid;
-    gap: 0.625rem;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-grupo);
+    overflow: hidden;
+}
+
+.evaluaciones:empty {
+    display: none;
 }
 
 .evaluacion {
     display: grid;
-    gap: 0.5rem;
-    padding: 0.75rem 0.75rem 0.75rem 1rem;
-    border: 1.5px solid var(--borde);
-    border-radius: var(--radio-bloque);
-    transition: border-color 200ms ease;
+    gap: 8px;
+    padding: 12px 12px 12px 16px;
+    background: var(--superficie);
 }
 
-/* Sin notas todavía: borde punteado */
-.evaluacion[data-pendiente="true"] {
-    border-style: dashed;
-    border-color: var(--borde-fuerte);
+.evaluacion + .evaluacion {
+    border-top: 1px solid var(--linea);
+}
+
+.evaluacion[data-pendiente="true"] .evaluacion-nombre {
+    color: var(--texto-suave);
 }
 
 .evaluacion-fila {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 8px;
 }
 
-/* Campo con "%" al lado */
+/* Campo "Vale [30] %": con borde para que se note que se puede escribir */
+.campo-porcentaje {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: text;
+}
+
+.campo-porcentaje-etiqueta {
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
 .campo-con-sufijo {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0 0.75rem;
-    min-height: 2.5rem;
-    border: 1.5px solid transparent;
-    border-radius: var(--radio-control);
-    background: var(--superficie-hundida);
-    color: var(--texto-suave);
-    font-weight: 700;
-    transition: border-color 200ms ease;
+    gap: 2px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--radio-campo);
+    background: var(--superficie);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.03);
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
 }
 
 .campo-con-sufijo:focus-within {
     border-color: var(--accion);
+    box-shadow: var(--anillo-foco);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .campo-con-sufijo:hover:not(:focus-within) {
+        border-color: var(--linea-fuerte);
+    }
 }
 
 .campo-con-sufijo input {
@@ -501,150 +546,157 @@ input::placeholder {
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--texto);
-    font-weight: 700;
+    font-weight: 600;
     text-align: right;
     outline: none;
 }
 
+.sufijo {
+    color: var(--texto-tenue);
+}
+
+/* Notas */
 .notas {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem;
+    gap: 6px;
 }
 
 .notas-lista {
     display: contents;
 }
 
-/* Cada nota es una "pastilla" */
 .nota {
     display: inline-flex;
     align-items: center;
-    height: 2.25rem;
-    padding-left: 0.75rem;
+    height: 30px;
+    padding-left: 10px;
     border-radius: 999px;
-    background: var(--superficie-hundida);
-    font-weight: 700;
+    background: var(--superficie-hover);
+    font-weight: 600;
     transition:
         opacity 200ms var(--ease-out),
         transform 200ms var(--ease-out);
 }
 
 .nota[data-roja="true"] {
+    background: var(--peligro-suave);
     color: var(--peligro);
 }
 
 .nota-eliminar {
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2.25rem;
+    width: 28px;
+    height: 30px;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: var(--texto-suave);
-    transition: color 200ms ease;
+    color: var(--texto-tenue);
+    transition: color 150ms ease;
 }
 
 .nota-eliminar .icono {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 12px;
+    height: 12px;
     stroke-width: 2.5;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .nota-eliminar:hover {
-        color: var(--peligro);
+        color: var(--texto);
     }
 }
 
 .nota-nueva {
     display: inline-flex;
     align-items: center;
-    height: 2.25rem;
-    padding-left: 0.75rem;
-    border: 1.5px dashed var(--borde-fuerte);
+    height: 30px;
+    padding-left: 10px;
+    border: 1px dashed var(--borde-campo);
     border-radius: 999px;
-    transition: border-color 200ms ease;
+    background: var(--superficie);
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
 }
 
 .nota-nueva:focus-within {
     border-style: solid;
     border-color: var(--accion);
+    box-shadow: var(--anillo-foco);
 }
 
 .nota-nueva[data-error="true"] {
     border-style: solid;
     border-color: var(--peligro);
+    box-shadow: 0 0 0 3px rgb(209 36 47 / 0.15);
 }
 
 .nota-nueva-campo {
-    width: 3.5rem;
+    width: 46px;
     padding: 0;
     border: 0;
     background: transparent;
-    font-weight: 700;
+    font-weight: 600;
     outline: none;
 }
 
 .boton-agregar-nota {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
     color: var(--accion);
 }
 
 .boton-agregar-nota .icono {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 15px;
+    height: 15px;
 }
 
 .evaluacion-promedio {
     margin-left: auto;
-    padding-left: 0.5rem;
-    font-size: 0.875rem;
+    padding-left: 8px;
+    font-size: 13px;
     color: var(--texto-suave);
     white-space: nowrap;
 }
 
 .evaluacion-promedio strong {
     color: var(--texto);
-    font-size: 1rem;
-    font-weight: 800;
+    font-weight: 600;
 }
 
 .nota-error {
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 13px;
     color: var(--peligro);
 }
 
 .agregar-evaluacion {
     justify-self: start;
-    min-height: 2.75rem;
-    margin-left: -0.5rem;
-    padding-inline: 0.875rem;
+    margin: -6px 0 0 -10px;
+    padding-inline: 10px;
 }
 
 /* ---------- Examen y eximición ---------- */
 .examen {
     display: grid;
-    gap: 0.875rem;
-    padding-top: 1rem;
-    border-top: 1.5px solid var(--borde);
+    gap: 14px;
+    padding-top: 16px;
+    border-top: 1px solid var(--linea);
 }
 
-/* Interruptor (switch) hecho con un checkbox */
+/* Interruptor (switch) estilo iPhone hecho con un checkbox */
 .interruptor {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
+    gap: 10px;
     justify-self: start;
-    min-height: 2.5rem;
+    min-height: 32px;
+    font-weight: 500;
+    cursor: pointer;
 }
 
 .interruptor input {
@@ -656,33 +708,33 @@ input::placeholder {
 
 .interruptor-pista {
     position: relative;
-    width: 2.75rem;
-    height: 1.625rem;
+    width: 42px;
+    height: 26px;
     flex: none;
     border-radius: 999px;
-    background: var(--borde-fuerte);
+    background: #e3e3e8;
     transition: background-color 200ms ease;
 }
 
 .interruptor-pista::after {
     content: "";
     position: absolute;
-    top: 0.1875rem;
-    left: 0.1875rem;
-    width: 1.25rem;
-    height: 1.25rem;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: var(--superficie);
-    box-shadow: 0 1px 3px oklch(30% 0.04 50 / 0.3);
+    background: #fff;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.18), 0 0 0 0.5px rgb(0 0 0 / 0.06);
     transition: transform 200ms var(--ease-out);
 }
 
 .interruptor input:checked + .interruptor-pista {
-    background: var(--accion);
+    background: #34c759;
 }
 
 .interruptor input:checked + .interruptor-pista::after {
-    transform: translateX(1.125rem);
+    transform: translateX(16px);
 }
 
 .interruptor input:focus-visible + .interruptor-pista {
@@ -693,39 +745,44 @@ input::placeholder {
 .examen-campos {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.625rem;
+    gap: 10px;
 }
 
 .campo {
     display: grid;
-    gap: 0.25rem;
+    gap: 6px;
     align-content: start;
 }
 
 .campo-etiqueta {
-    font-size: 0.8125rem;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--texto-suave);
 }
 
-.campo > input,
-.campo .campo-con-sufijo {
-    width: 100%;
-    min-height: 2.75rem;
-}
-
 .campo > input {
-    padding: 0 0.75rem;
-    border: 1.5px solid transparent;
-    border-radius: var(--radio-control);
-    background: var(--superficie-hundida);
-    font-weight: 700;
-    transition: border-color 200ms ease;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--radio-campo);
+    background: var(--superficie);
+    font-weight: 600;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.03);
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
 }
 
 .campo > input:focus {
     outline: none;
     border-color: var(--accion);
+    box-shadow: var(--anillo-foco);
+}
+
+.campo .campo-con-sufijo {
+    width: 100%;
+    height: 36px;
 }
 
 .campo .campo-con-sufijo input {
@@ -737,9 +794,14 @@ input::placeholder {
 input[aria-invalid="true"],
 .campo-con-sufijo:has(input[aria-invalid="true"]) {
     border-color: var(--peligro) !important;
+    box-shadow: 0 0 0 3px rgb(209 36 47 / 0.15) !important;
 }
 
 @media (max-width: 30rem) {
+    .ramo {
+        padding: 16px;
+    }
+
     .examen-campos {
         grid-template-columns: 1fr 1fr;
     }
@@ -748,12 +810,8 @@ input[aria-invalid="true"],
         grid-column: 1 / -1;
     }
 
-    .ramo {
-        padding: 1rem;
-    }
-
     .estado-valor {
-        font-size: 2.5rem;
+        font-size: 36px;
     }
 }
 
@@ -766,13 +824,12 @@ input[aria-invalid="true"],
 .ramo,
 .evaluacion {
     transition:
-        opacity 250ms var(--ease-out),
-        transform 250ms var(--ease-out),
-        border-color 200ms ease;
+        opacity 220ms var(--ease-out),
+        transform 220ms var(--ease-out);
 
     @starting-style {
         opacity: 0;
-        transform: translateY(8px) scale(0.98);
+        transform: translateY(6px);
     }
 }
 
@@ -786,8 +843,8 @@ input[aria-invalid="true"],
 /* Salida: más rápida que la entrada */
 .saliendo {
     opacity: 0 !important;
-    transform: scale(0.96) !important;
-    transition-duration: 150ms !important;
+    transform: scale(0.97) !important;
+    transition-duration: 140ms !important;
     pointer-events: none;
 }
 

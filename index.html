@@ -3,13 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#fbf3ea">
+    <meta name="theme-color" content="#f5f5f7">
     <title>Calculadora de notas</title>
-
-    <!-- Fuente Nunito desde Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 
     <link rel="stylesheet" href="style.css">
     <!-- defer: el script se ejecuta cuando el HTML ya terminó de cargar -->
@@ -97,7 +92,7 @@
                         <span class="campo-etiqueta">El examen vale</span>
                         <span class="campo-con-sufijo">
                             <input class="examen-ponderacion" type="text" inputmode="numeric" placeholder="30" autocomplete="off">
-                            <span>%</span>
+                            <span class="sufijo">%</span>
                         </span>
                     </label>
                     <label class="campo">
@@ -113,10 +108,13 @@
         <li class="evaluacion" data-pendiente="true">
             <div class="evaluacion-fila">
                 <input class="evaluacion-nombre" type="text" placeholder="Ej: Laboratorios" aria-label="Nombre de la evaluación" autocomplete="off">
-                <span class="campo-con-sufijo campo-porcentaje">
-                    <input class="evaluacion-ponderacion" type="text" inputmode="numeric" placeholder="0" aria-label="Porcentaje de la evaluación" autocomplete="off">
-                    <span>%</span>
-                </span>
+                <label class="campo-porcentaje">
+                    <span class="campo-porcentaje-etiqueta">Vale</span>
+                    <span class="campo-con-sufijo">
+                        <input class="evaluacion-ponderacion" type="text" inputmode="numeric" placeholder="0" aria-label="Porcentaje de la evaluación" autocomplete="off">
+                        <span class="sufijo">%</span>
+                    </span>
+                </label>
                 <button class="boton-icono evaluacion-eliminar" type="button" aria-label="Eliminar evaluación">
                     <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>

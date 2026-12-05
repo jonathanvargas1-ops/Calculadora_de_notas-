@@ -41,6 +41,8 @@ It models a course the way a Chilean university actually grades it: groups of gr
 ## Brand Commitments
 
 - Minimalist and simple, at the owner's explicit request.
+- Visual direction: the category standard, played straight (owner chose it on 2026-12-05 after seeing a warm consumer-app build and two rounds of distinctive directions). Quality bar: Apple's own apps (Reminders, Health), Notion, Linear / Vercel.
+- Every editable field must look editable (owner found the borderless % field unclear).
 - Motion follows Emil Kowalski's design-engineering guidance (short, purposeful, ease-out, transform/opacity only), at the owner's explicit request.
 
 ## Evidence on Hand
