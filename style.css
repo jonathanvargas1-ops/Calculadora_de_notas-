@@ -290,7 +290,7 @@ input::placeholder {
 /* ---------- Tarjeta de ramo ---------- */
 .ramo {
     display: grid;
-    gap: 16px;
+    gap: 20px;
     padding: 20px;
     background: var(--superficie);
     border: 1px solid var(--linea);
@@ -327,10 +327,20 @@ input::placeholder {
     letter-spacing: -0.015em;
 }
 
+/* El nombre de la evaluación siempre se ve como campo (con borde) */
 .evaluacion-nombre {
-    padding: 5px 8px;
-    margin-left: -9px;
+    height: 34px;
+    padding: 0 10px;
+    border-color: var(--borde-campo);
+    background: var(--superficie);
     font-weight: 500;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.03);
+}
+
+/* Si el ramo aún no tiene nombre, mostramos el campo con borde */
+.ramo-nombre:placeholder-shown {
+    border-color: var(--borde-campo);
+    border-style: dashed;
 }
 
 .ramo-nombre:focus,
@@ -342,9 +352,12 @@ input::placeholder {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .ramo-nombre:hover:not(:focus),
-    .evaluacion-nombre:hover:not(:focus) {
+    .ramo-nombre:hover:not(:focus) {
         background: var(--superficie-hover);
+    }
+
+    .evaluacion-nombre:hover:not(:focus) {
+        border-color: var(--linea-fuerte);
     }
 }
 
@@ -371,6 +384,35 @@ input::placeholder {
 
 .ramo-eliminar[data-confirmar="true"] .ramo-eliminar-texto {
     display: inline;
+}
+
+/* ---------- Zonas de la tarjeta ----------
+   Resultado (solo lectura) arriba; zonas de datos (para escribir) abajo */
+.zona {
+    display: grid;
+    gap: 12px;
+}
+
+.zona-datos {
+    padding-top: 20px;
+    border-top: 1px solid var(--linea);
+}
+
+.zona-cabecera {
+    display: grid;
+    gap: 2px;
+}
+
+.zona-titulo {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
+.zona-ayuda {
+    font-size: 13px;
+    color: var(--texto-suave);
 }
 
 /* ---------- Estado del ramo (la respuesta) ---------- */
@@ -402,8 +444,14 @@ input::placeholder {
     color: var(--texto-suave);
 }
 
-.estado[data-tipo="vacio"] .estado-valor {
-    color: var(--borde-campo);
+/* Los textos vacíos no ocupan espacio */
+.estado p:empty {
+    display: none;
+}
+
+.estado[data-tipo="vacio"] .estado-etiqueta {
+    font-size: 15px;
+    font-weight: 500;
 }
 
 .estado[data-tipo="aprobado"],
@@ -567,6 +615,12 @@ input::placeholder {
     display: contents;
 }
 
+.notas-etiqueta {
+    margin-right: 2px;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
 .nota {
     display: inline-flex;
     align-items: center;
@@ -676,17 +730,11 @@ input::placeholder {
 
 .agregar-evaluacion {
     justify-self: start;
-    margin: -6px 0 0 -10px;
+    margin: -4px 0 0 -10px;
     padding-inline: 10px;
 }
 
 /* ---------- Examen y eximición ---------- */
-.examen {
-    display: grid;
-    gap: 14px;
-    padding-top: 16px;
-    border-top: 1px solid var(--linea);
-}
 
 /* Interruptor (switch) estilo iPhone hecho con un checkbox */
 .interruptor {

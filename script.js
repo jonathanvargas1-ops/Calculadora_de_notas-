@@ -130,22 +130,10 @@ function calcularRamo(ramo) {
     };
 
     // Caso 1: todavía no hay nada que calcular
-    if (ramo.evaluaciones.length === 0) {
-        resultado.etiqueta = "Sin evaluaciones";
-        resultado.valor = "–";
-        resultado.detalle = "Agrega una evaluación para empezar.";
-        return resultado;
-    }
-    if (sumaPonderaciones === 0) {
-        resultado.etiqueta = "Faltan los porcentajes";
-        resultado.valor = "–";
-        resultado.detalle = "Escribe cuánto vale cada evaluación.";
-        return resultado;
-    }
-    if (ponderacionConNotas === 0) {
-        resultado.etiqueta = "Sin notas todavía";
-        resultado.valor = "–";
-        resultado.detalle = "Agrega tu primera nota en una evaluación.";
+    // (sin evaluaciones, sin porcentajes o sin notas).
+    // Solo mostramos el mensaje; valor y detalle quedan vacíos y el CSS los oculta.
+    if (ramo.evaluaciones.length === 0 || sumaPonderaciones === 0 || ponderacionConNotas === 0) {
+        resultado.etiqueta = "Aún no hay resultado";
         return resultado;
     }
 

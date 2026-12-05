@@ -56,32 +56,49 @@
                 </button>
             </header>
 
-            <div class="estado" data-tipo="vacio">
-                <p class="estado-etiqueta"></p>
-                <p class="estado-valor"></p>
-                <p class="estado-detalle"></p>
-            </div>
-
-            <div class="ponderacion">
-                <div class="medidor" aria-hidden="true">
-                    <span class="medidor-total"></span>
-                    <span class="medidor-con-nota"></span>
+            <!-- ZONA 1: RESULTADO (solo se lee, se calcula solo) -->
+            <section class="zona zona-resultado">
+                <h3 class="zona-titulo">Resultado</h3>
+                <div class="estado" data-tipo="vacio" aria-live="polite">
+                    <p class="estado-etiqueta"></p>
+                    <p class="estado-valor"></p>
+                    <p class="estado-detalle"></p>
                 </div>
-                <p class="ponderacion-texto"></p>
-            </div>
+            </section>
 
-            <ul class="evaluaciones"></ul>
+            <!-- ZONA 2: TUS EVALUACIONES (aquí se escriben los datos) -->
+            <section class="zona zona-datos">
+                <div class="zona-cabecera">
+                    <h3 class="zona-titulo">Tus evaluaciones</h3>
+                    <p class="zona-ayuda">Escribe cada evaluación del ramo, cuánto vale y las notas que te has sacado.</p>
+                </div>
 
-            <button class="boton boton-suave agregar-evaluacion" type="button">
-                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Agregar evaluación
-            </button>
+                <ul class="evaluaciones"></ul>
 
-            <div class="examen">
+                <button class="boton boton-suave agregar-evaluacion" type="button">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Agregar evaluación
+                </button>
+
+                <div class="ponderacion">
+                    <div class="medidor" aria-hidden="true">
+                        <span class="medidor-total"></span>
+                        <span class="medidor-con-nota"></span>
+                    </div>
+                    <p class="ponderacion-texto"></p>
+                </div>
+            </section>
+
+            <!-- ZONA 3: EXAMEN Y EXIMICIÓN (opcional) -->
+            <section class="zona zona-datos examen">
+                <div class="zona-cabecera">
+                    <h3 class="zona-titulo">Examen y eximición</h3>
+                    <p class="zona-ayuda">Actívalo si el ramo tiene examen final y nota para eximirse.</p>
+                </div>
                 <label class="interruptor">
                     <input class="examen-activo" type="checkbox">
                     <span class="interruptor-pista" aria-hidden="true"></span>
-                    <span>Tiene examen y eximición</span>
+                    <span>Este ramo tiene examen</span>
                 </label>
                 <div class="examen-campos" hidden>
                     <label class="campo">
@@ -100,7 +117,7 @@
                         <input class="examen-nota" type="text" inputmode="decimal" placeholder="Si ya lo diste" autocomplete="off">
                     </label>
                 </div>
-            </div>
+            </section>
         </article>
     </template>
 
@@ -121,6 +138,7 @@
             </div>
 
             <div class="notas">
+                <span class="notas-etiqueta">Notas</span>
                 <ul class="notas-lista"></ul>
                 <form class="nota-nueva" novalidate>
                     <input class="nota-nueva-campo" type="text" inputmode="decimal" placeholder="Nota" aria-label="Nueva nota" autocomplete="off">
