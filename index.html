@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#fbf3ea">
+    <title>Calculadora de notas</title>
+
+    <!-- Fuente Nunito desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+
+    <link rel="stylesheet" href="style.css">
+    <!-- defer: el script se ejecuta cuando el HTML ya terminó de cargar -->
+    <script src="script.js" defer></script>
+</head>
+<body class="sin-animacion">
+
+    <header class="cabecera">
+        <h1>Mis ramos</h1>
+        <p class="cabecera-texto">Escala de 1.0 a 7.0 · apruebas con 4.0</p>
+    </header>
+
+    <main class="contenido">
+        <!-- Aquí JavaScript agrega un bloque por cada ramo -->
+        <div id="listaRamos" class="lista-ramos"></div>
+
+        <!-- Se muestra solo cuando no hay ramos -->
+        <section id="estadoVacio" class="vacio" hidden>
+            <h2>Agrega tu primer ramo</h2>
+            <p>Cada ramo tiene evaluaciones con su porcentaje, por ejemplo:</p>
+            <ul class="vacio-ejemplo">
+                <li><span>Laboratorios</span><span>30%</span></li>
+                <li><span>Entrega final</span><span>20%</span></li>
+                <li><span>Pruebas</span><span>50%</span></li>
+            </ul>
+            <p>Dentro de cada evaluación anotas todas sus notas y se promedian solas. Te mostramos cuánto necesitas para aprobar o eximirte.</p>
+        </section>
+    </main>
+
+    <div class="barra-inferior">
+        <button id="botonAgregarRamo" class="boton boton-principal" type="button">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Agregar ramo
+        </button>
+    </div>
+
+
+    <!-- ============ MOLDES (templates) ============
+         El navegador no muestra nada de lo que está dentro de <template>.
+         JavaScript los copia cada vez que agregamos un ramo, una evaluación o una nota. -->
+
+    <template id="moldeRamo">
+        <article class="ramo">
+            <header class="ramo-cabecera">
+                <input class="ramo-nombre" type="text" placeholder="Nombre del ramo" aria-label="Nombre del ramo" autocomplete="off">
+                <button class="boton-icono ramo-eliminar" type="button" aria-label="Eliminar ramo">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                    <span class="ramo-eliminar-texto">¿Eliminar?</span>
+                </button>
+            </header>
+
+            <div class="estado" data-tipo="vacio">
+                <p class="estado-etiqueta"></p>
+                <p class="estado-valor"></p>
+                <p class="estado-detalle"></p>
+            </div>
+
+            <div class="ponderacion">
+                <div class="medidor" aria-hidden="true">
+                    <span class="medidor-total"></span>
+                    <span class="medidor-con-nota"></span>
+                </div>
+                <p class="ponderacion-texto"></p>
+            </div>
+
+            <ul class="evaluaciones"></ul>
+
+            <button class="boton boton-suave agregar-evaluacion" type="button">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Agregar evaluación
+            </button>
+
+            <div class="examen">
+                <label class="interruptor">
+                    <input class="examen-activo" type="checkbox">
+                    <span class="interruptor-pista" aria-hidden="true"></span>
+                    <span>Tiene examen y eximición</span>
+                </label>
+                <div class="examen-campos" hidden>
+                    <label class="campo">
+                        <span class="campo-etiqueta">Te eximes con</span>
+                        <input class="examen-eximicion" type="text" inputmode="decimal" placeholder="5.0" autocomplete="off">
+                    </label>
+                    <label class="campo">
+                        <span class="campo-etiqueta">El examen vale</span>
+                        <span class="campo-con-sufijo">
+                            <input class="examen-ponderacion" type="text" inputmode="numeric" placeholder="30" autocomplete="off">
+                            <span>%</span>
+                        </span>
+                    </label>
+                    <label class="campo">
+                        <span class="campo-etiqueta">Nota del examen</span>
+                        <input class="examen-nota" type="text" inputmode="decimal" placeholder="Si ya lo diste" autocomplete="off">
+                    </label>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <template id="moldeEvaluacion">
+        <li class="evaluacion" data-pendiente="true">
+            <div class="evaluacion-fila">
+                <input class="evaluacion-nombre" type="text" placeholder="Ej: Laboratorios" aria-label="Nombre de la evaluación" autocomplete="off">
+                <span class="campo-con-sufijo campo-porcentaje">
+                    <input class="evaluacion-ponderacion" type="text" inputmode="numeric" placeholder="0" aria-label="Porcentaje de la evaluación" autocomplete="off">
+                    <span>%</span>
+                </span>
+                <button class="boton-icono evaluacion-eliminar" type="button" aria-label="Eliminar evaluación">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="notas">
+                <ul class="notas-lista"></ul>
+                <form class="nota-nueva" novalidate>
+                    <input class="nota-nueva-campo" type="text" inputmode="decimal" placeholder="Nota" aria-label="Nueva nota" autocomplete="off">
+                    <button class="boton-icono boton-agregar-nota" type="submit" aria-label="Agregar nota">
+                        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </form>
+                <p class="evaluacion-promedio"></p>
+            </div>
+            <p class="nota-error" role="alert" hidden>Escribe una nota entre 1.0 y 7.0</p>
+        </li>
+    </template>
+
+    <template id="moldeNota">
+        <li class="nota">
+            <span class="nota-valor"></span>
+            <button class="nota-eliminar" type="button">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            </button>
+        </li>
+    </template>
+
+</body>
+</html>
