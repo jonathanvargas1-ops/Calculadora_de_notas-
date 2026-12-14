@@ -151,6 +151,8 @@ test("leerNota acepta coma y punto, rechaza fuera de rango", () => {
     assert.equal(leerNota(" 7 "), 7.0);
     assert.equal(leerNota("1"), 1.0);
     assert.equal(leerNota("0.9"), null);
+    assert.equal(leerNota("0.96"), null); // el rango se valida antes del redondeo
+    assert.equal(leerNota("7.04"), null);
     assert.equal(leerNota("7.1"), null);
     assert.equal(leerNota("8"), null);
     assert.equal(leerNota("-3"), null);
