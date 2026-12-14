@@ -978,6 +978,10 @@ button:disabled {
     margin-top: 8px;
 }
 
+.ayuda-ia {
+    margin-top: 8px;
+}
+
 .boton-ia {
     min-width: 0;
     padding: 0 10px;

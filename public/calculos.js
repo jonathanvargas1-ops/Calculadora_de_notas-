@@ -33,7 +33,9 @@ export function esNotaValida(numero) {
 // Lee una nota escrita por el usuario: devuelve el número con 1 decimal o null si no sirve.
 export function leerNota(texto) {
     const numero = leerNumero(texto);
-    if (numero === null) return null;
+    // Revisamos el rango antes de redondear: 7.04 no debe convertirse en 7.0
+    // ni 0.96 en 1.0 y pasar como nota válida.
+    if (numero === null || numero < NOTA_MINIMA || numero > NOTA_MAXIMA) return null;
     const redondeada = redondear(numero);
     return esNotaValida(redondeada) ? redondeada : null;
 }
