@@ -1,0 +1,51 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 743 >>
+stream
+BT /F1 11 Tf 50 790 Td 15 TL
+(UNIVERSIDAD DE EJEMPLO - Facultad de Ciencias \(documento de ejemplo\)) Tj T*
+(PROGRAMA DE ASIGNATURA: Cálculo I \(MAT-101\)) Tj T*
+() Tj T*
+(1. Descripción) Tj T*
+(Curso introductorio de cálculo diferencial e integral.) Tj T*
+() Tj T*
+(2. Evaluación) Tj T*
+(La nota de presentación a examen se calcula así:) Tj T*
+(   - Controles \(4 controles\): 20%) Tj T*
+(   - Solemnes \(2 solemnes\): 60%) Tj T*
+(   - Laboratorios: 20%) Tj T*
+(Se elimina la peor nota de controles.) Tj T*
+() Tj T*
+(3. Examen) Tj T*
+(El examen final pondera 30% de la nota final.) Tj T*
+(Se eximen del examen los estudiantes con nota de presentación igual o superior a 5,0.) Tj T*
+(Para rendir examen se requiere 75% de asistencia.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001041 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1138
+%%EOF

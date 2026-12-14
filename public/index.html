@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f7f9">
+    <meta name="description" content="Calcula tus notas con la escala chilena: promedio, nota para aprobar y para eximirte.">
+    <title>Calculadora de notas</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Mis notas">
+
+    <link rel="stylesheet" href="style.css">
+    <!-- type="module": permite usar import/export; se ejecuta cuando el HTML ya cargó -->
+    <script type="module" src="app.js"></script>
+</head>
+<body class="sin-animacion">
+
+    <main class="pagina">
+
+        <!-- Barra de cuenta: dice dónde se guardan los datos -->
+        <div class="barra-cuenta">
+            <span id="textoCuenta" class="barra-cuenta-texto">Guardado en este dispositivo</span>
+            <span class="barra-cuenta-acciones">
+                <button id="botonInstalar" class="boton-enlace" type="button" hidden>Instalar app</button>
+                <button id="botonCuenta" class="boton-enlace" type="button" aria-haspopup="dialog">Entrar</button>
+            </span>
+        </div>
+
+        <!-- ============ VISTA SIN RAMOS ============ -->
+        <section id="vistaVacia" class="vacio" hidden>
+            <p class="etiqueta-chica">Calculadora de notas</p>
+            <h1 class="vacio-titulo">Agrega tu primer ramo</h1>
+            <p class="vacio-texto">Escala 1.0 a 7.0 · apruebas con 4.0. Anota tus evaluaciones con su % y te decimos cuánto te falta.</p>
+            <div class="vacio-acciones">
+                <button id="botonPrimerRamo" class="boton boton-principal" type="button">Crear ramo</button>
+                <button id="botonEjemplo" class="boton boton-borde" type="button">Ver ejemplo</button>
+            </div>
+            <div class="vacio-ia">
+                <button class="boton boton-ia" type="button" data-ia="programa">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 17v-6M9 14l3-3 3 3"/></svg>
+                    Subir programa del curso
+                </button>
+                <p class="ayuda">La IA lee el PDF y te propone las evaluaciones y sus %. Tú revisas antes de guardar.</p>
+            </div>
+        </section>
+
+        <!-- ============ VISTA DE UN RAMO ============ -->
+        <section id="vistaRamo" class="ramo" hidden>
+
+            <header class="cabecera">
+                <div class="cabecera-texto">
+                    <label class="etiqueta-chica" for="campoNombreRamo">Ramo</label>
+                    <input id="campoNombreRamo" class="ramo-nombre" type="text" placeholder="Nombre del ramo" autocomplete="off" maxlength="80">
+                </div>
+                <button id="botonCambiarRamo" class="boton boton-borde boton-chico" type="button" aria-haspopup="dialog">
+                    Cambiar
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+                </button>
+            </header>
+
+            <!-- 3 cuadros de resultado -->
+            <section class="resultados" aria-label="Resultados" aria-live="polite">
+                <div class="cuadro" data-color="promedio">
+                    <p class="cuadro-etiqueta">Promedio</p>
+                    <p class="cuadro-valor" id="valorPromedio">—</p>
+                    <p class="cuadro-pie" id="piePromedio"></p>
+                </div>
+                <div class="cuadro" data-color="aprobar">
+                    <p class="cuadro-etiqueta">Aprobar</p>
+                    <p class="cuadro-valor" id="valorAprobar">—</p>
+                    <p class="cuadro-pie" id="pieAprobar"></p>
+                </div>
+                <div class="cuadro" data-color="eximirse">
+                    <p class="cuadro-etiqueta">Eximirte</p>
+                    <p class="cuadro-valor" id="valorEximirse">—</p>
+                    <p class="cuadro-pie" id="pieEximirse"></p>
+                </div>
+            </section>
+            <p id="textoResultados" class="texto-resultados"></p>
+
+            <!-- Tabla de evaluaciones -->
+            <section class="tabla" role="table" aria-label="Evaluaciones">
+                <div class="fila fila-titulos" role="row">
+                    <span role="columnheader">Evaluación</span>
+                    <span role="columnheader" class="centro">Vale</span>
+                    <span role="columnheader">Notas</span>
+                    <span role="columnheader" class="derecha">Prom</span>
+                </div>
+                <div id="filasEvaluaciones" role="rowgroup"></div>
+                <p id="tablaVacia" class="tabla-vacia" hidden>Sin evaluaciones. Agrega la primera abajo.</p>
+                <div class="fila fila-total" role="row" id="filaTotal">
+                    <span role="cell">Total</span>
+                    <span role="cell" class="centro mono" id="totalPonderacion">0%</span>
+                    <span role="cell" class="total-aviso" id="totalAviso"></span>
+                    <span role="cell" class="derecha mono" id="totalPromedio"></span>
+                </div>
+            </section>
+
+            <!-- Formulario único para agregar notas -->
+            <form id="formularioNota" class="agregar-nota" novalidate>
+                <p class="agregar-nota-titulo">Agregar nota</p>
+                <div class="agregar-nota-campos">
+                    <select id="selectEvaluacion" aria-label="Evaluación"></select>
+                    <input id="campoNota" type="text" inputmode="decimal" placeholder="5,5" aria-label="Nota" autocomplete="off" maxlength="4">
+                    <button class="boton boton-principal" type="submit">Guardar nota</button>
+                </div>
+                <p id="errorNota" class="error" role="alert" hidden></p>
+            </form>
+
+            <!-- Acciones de abajo -->
+            <div class="acciones">
+                <button id="botonAgregarEvaluacion" class="boton boton-borde" type="button">+ Evaluación</button>
+                <button id="botonExamen" class="boton boton-borde" type="button" aria-expanded="false" aria-controls="panelExamen">Examen</button>
+            </div>
+            <div class="acciones acciones-ia">
+                <button class="boton boton-ia" type="button" data-ia="programa">Subir programa (IA)</button>
+                <button class="boton boton-ia" type="button" data-ia="notas">Subir mis notas (IA)</button>
+            </div>
+
+            <!-- Lo que leyó la IA cuando el usuario eligió "Lo hago yo" -->
+            <section id="infoPrograma" class="info-programa" hidden>
+                <div class="info-programa-cabecera">
+                    <p class="etiqueta-chica">Leído del programa (IA)</p>
+                    <button id="cerrarInfoPrograma" class="boton-icono" type="button" aria-label="Ocultar lo leído del programa">
+                        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <ul id="listaInfoPrograma" class="lista-info"></ul>
+            </section>
+
+            <!-- Configuración del examen -->
+            <section id="panelExamen" class="panel-examen" hidden>
+                <label class="interruptor">
+                    <input id="examenActivo" type="checkbox">
+                    <span class="interruptor-pista" aria-hidden="true"></span>
+                    <span>Este ramo tiene examen</span>
+                </label>
+                <div id="camposExamen" class="campos-examen">
+                    <label class="campo">
+                        <span>Te eximes con</span>
+                        <input id="examenEximicion" class="campo-borde mono" type="text" inputmode="decimal" placeholder="5,0" autocomplete="off" maxlength="4">
+                    </label>
+                    <label class="campo">
+                        <span>El examen vale</span>
+                        <span class="con-sufijo">
+                            <input id="examenPonderacion" class="campo-borde mono" type="text" inputmode="numeric" placeholder="30" autocomplete="off" maxlength="3">
+                            <span aria-hidden="true">%</span>
+                        </span>
+                    </label>
+                    <label class="campo">
+                        <span>Nota del examen</span>
+                        <input id="examenNota" class="campo-borde mono" type="text" inputmode="decimal" placeholder="—" title="Escríbela si ya diste el examen" autocomplete="off" maxlength="4">
+                    </label>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!-- ============ DIÁLOGO: CAMBIAR DE RAMO ============ -->
+    <dialog id="dialogoRamos" class="dialogo" aria-labelledby="tituloDialogoRamos">
+        <div class="dialogo-cabecera">
+            <h2 id="tituloDialogoRamos">Mis ramos</h2>
+            <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <ul id="listaRamos" class="lista-ramos"></ul>
+        <button id="botonNuevoRamo" class="boton boton-principal boton-ancho" type="button">+ Nuevo ramo</button>
+    </dialog>
+
+
+    <!-- ============ DIÁLOGO: ENTRAR / CREAR CUENTA ============ -->
+    <dialog id="dialogoEntrar" class="dialogo" aria-labelledby="tituloEntrar">
+        <div class="dialogo-cabecera">
+            <h2 id="tituloEntrar">Entrar</h2>
+            <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <div class="pestanas" role="tablist">
+            <button id="pestanaEntrar" class="pestana" type="button" role="tab" aria-selected="true">Entrar</button>
+            <button id="pestanaRegistro" class="pestana" type="button" role="tab" aria-selected="false">Crear cuenta</button>
+        </div>
+        <form id="formularioCuenta" class="formulario-cuenta" novalidate>
+            <label class="campo">
+                <span>Correo</span>
+                <input id="campoEmail" class="campo-borde campo-texto" type="email" autocomplete="email" required maxlength="254">
+            </label>
+            <label class="campo">
+                <span>Clave</span>
+                <input id="campoClave" class="campo-borde campo-texto" type="password" autocomplete="current-password" required minlength="8" maxlength="72">
+            </label>
+            <p id="ayudaClave" class="ayuda" hidden>Mínimo 8 caracteres.</p>
+            <p id="errorCuenta" class="error" role="alert" hidden></p>
+            <button id="botonEnviarCuenta" class="boton boton-principal boton-ancho" type="submit">Entrar</button>
+            <p class="ayuda">Con cuenta tus ramos se guardan en línea y puedes usar la IA para leer PDFs. <a href="privacidad.html">Privacidad</a></p>
+        </form>
+    </dialog>
+
+    <!-- ============ DIÁLOGO: MI CUENTA ============ -->
+    <dialog id="dialogoMiCuenta" class="dialogo" aria-labelledby="tituloMiCuenta">
+        <div class="dialogo-cabecera">
+            <h2 id="tituloMiCuenta">Mi cuenta</h2>
+            <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <p id="emailMiCuenta" class="mi-cuenta-email"></p>
+        <button id="botonSalir" class="boton boton-borde boton-ancho" type="button">Cerrar sesión</button>
+        <details class="borrar-cuenta">
+            <summary>Borrar mi cuenta</summary>
+            <form id="formularioBorrarCuenta" novalidate>
+                <p class="ayuda">Se borran tu correo, tus ramos y tus notas. No se puede deshacer.</p>
+                <label class="campo">
+                    <span>Escribe tu clave para confirmar</span>
+                    <input id="campoClaveBorrar" class="campo-borde campo-texto" type="password" autocomplete="current-password" required>
+                </label>
+                <p id="errorBorrar" class="error" role="alert" hidden></p>
+                <button class="boton boton-peligro boton-ancho" type="submit">Borrar cuenta y datos</button>
+            </form>
+        </details>
+        <p class="ayuda"><a href="privacidad.html">Privacidad</a></p>
+    </dialog>
+
+    <!-- ============ DIÁLOGO: SUBIR RAMOS DEL DISPOSITIVO ============ -->
+    <dialog id="dialogoSubirLocales" class="dialogo" aria-labelledby="tituloSubirLocales">
+        <h2 id="tituloSubirLocales" class="dialogo-titulo-solo">Subir mis ramos guardados en este dispositivo</h2>
+        <p id="textoSubirLocales" class="ayuda"></p>
+        <div class="dialogo-acciones">
+            <button id="botonNoSubir" class="boton boton-borde" type="button">Ahora no</button>
+            <button id="botonSubirLocales" class="boton boton-principal" type="button">Subir</button>
+        </div>
+    </dialog>
+
+    <!-- ============ IA: elegir archivo, leyendo, vistas previas ============ -->
+    <input id="archivoIa" type="file" accept="application/pdf,.pdf" hidden>
+
+    <dialog id="dialogoLeyendo" class="dialogo dialogo-chico" aria-labelledby="tituloLeyendo">
+        <div class="leyendo">
+            <span class="girando" aria-hidden="true"></span>
+            <h2 id="tituloLeyendo">Leyendo el PDF…</h2>
+        </div>
+        <p class="ayuda">Puede tardar hasta un minuto. El archivo no se guarda.</p>
+        <div class="dialogo-acciones">
+            <button id="botonCancelarLectura" class="boton boton-borde" type="button">Cancelar</button>
+        </div>
+    </dialog>
+
+    <dialog id="dialogoPrograma" class="dialogo dialogo-ancho" aria-labelledby="tituloPrograma">
+        <div class="dialogo-cabecera">
+            <h2 id="tituloPrograma">Esto encontró la IA</h2>
+            <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <p class="ayuda">Revisa y corrige lo que haga falta. Nada se guarda hasta que confirmes.</p>
+        <ul id="avisosPrograma" class="avisos"></ul>
+
+        <label class="campo campo-ancho">
+            <span>Ramo</span>
+            <input id="programaNombre" class="campo-borde campo-texto" type="text" maxlength="120" autocomplete="off">
+        </label>
+
+        <div class="tabla tabla-previa" role="table" aria-label="Evaluaciones propuestas">
+            <div class="fila fila-titulos fila-previa" role="row">
+                <span role="columnheader">Evaluación</span>
+                <span role="columnheader" class="centro">Vale</span>
+                <span role="columnheader"></span>
+            </div>
+            <div id="filasPrograma" role="rowgroup"></div>
+            <div class="fila fila-total fila-previa" role="row" id="totalPrograma">
+                <span role="cell">Total</span>
+                <span role="cell" class="centro mono" id="sumaPrograma">0%</span>
+                <span role="cell"></span>
+            </div>
+        </div>
+        <button id="agregarFilaPrograma" class="boton-enlace" type="button">+ Agregar evaluación</button>
+
+        <fieldset class="examen-previa">
+            <legend>Examen</legend>
+            <label class="interruptor">
+                <input id="programaExamenExiste" type="checkbox">
+                <span class="interruptor-pista" aria-hidden="true"></span>
+                <span>Tiene examen</span>
+            </label>
+            <div class="campos-examen">
+                <label class="campo">
+                    <span>Vale</span>
+                    <span class="con-sufijo">
+                        <input id="programaExamenPonderacion" class="campo-borde mono" type="text" inputmode="numeric" maxlength="3" placeholder="?" autocomplete="off">
+                        <span aria-hidden="true">%</span>
+                    </span>
+                </label>
+                <label class="campo">
+                    <span>Te eximes con</span>
+                    <input id="programaExamenEximicion" class="campo-borde mono" type="text" inputmode="decimal" maxlength="4" placeholder="?" autocomplete="off">
+                </label>
+            </div>
+        </fieldset>
+
+        <div id="bloqueReglas" class="bloque-info">
+            <p class="etiqueta-chica">Reglas especiales</p>
+            <ul id="listaReglas" class="lista-info"></ul>
+        </div>
+        <div id="bloqueNoEncontrado" class="bloque-info">
+            <p class="etiqueta-chica">No aparece en el PDF</p>
+            <ul id="listaNoEncontrado" class="lista-info"></ul>
+        </div>
+        <p id="errorPrograma" class="error" role="alert" hidden></p>
+
+        <div class="dialogo-acciones">
+            <button id="botonLoHagoYo" class="boton boton-borde" type="button">Lo hago yo</button>
+            <button id="botonRellenar" class="boton boton-principal" type="button">Rellenar automático</button>
+        </div>
+    </dialog>
+
+    <dialog id="dialogoNotasIa" class="dialogo dialogo-ancho" aria-labelledby="tituloNotasIa">
+        <div class="dialogo-cabecera">
+            <h2 id="tituloNotasIa">Esta nota va aquí</h2>
+            <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <p class="ayuda">Cambia la evaluación o elige "Descartar". Nada se guarda hasta que confirmes.</p>
+        <ul id="avisosNotas" class="avisos"></ul>
+        <div id="filasNotasIa" class="filas-notas-ia"></div>
+        <p id="errorNotasIa" class="error" role="alert" hidden></p>
+        <div class="dialogo-acciones">
+            <button class="boton boton-borde" type="button" data-cerrar>Cancelar</button>
+            <button id="botonGuardarNotasIa" class="boton boton-principal" type="button">Guardar notas</button>
+        </div>
+    </dialog>
+
+    <template id="moldeFilaPrograma">
+        <div class="fila fila-previa" role="row">
+            <span role="cell"><input class="previa-nombre campo-borde campo-texto" type="text" maxlength="120" aria-label="Nombre de la evaluación" autocomplete="off"></span>
+            <span role="cell"><input class="previa-ponderacion campo-borde mono" type="text" inputmode="numeric" maxlength="3" aria-label="Porcentaje" autocomplete="off"></span>
+            <span role="cell">
+                <button class="boton-icono previa-quitar" type="button" aria-label="Quitar evaluación">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+                </button>
+            </span>
+        </div>
+    </template>
+
+    <template id="moldeFilaNotaIa">
+        <div class="fila-nota-ia">
+            <span class="nota-ia-etiqueta"></span>
+            <input class="nota-ia-valor campo-borde mono" type="text" inputmode="decimal" maxlength="4" aria-label="Nota">
+            <select class="nota-ia-destino" aria-label="Evaluación"></select>
+            <span class="nota-ia-motivo"></span>
+        </div>
+    </template>
+
+    <!-- Aviso flotante (errores de guardado, confirmaciones) -->
+    <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+
+    <!-- ============ MOLDES (templates) ============
+         El navegador no muestra lo que está dentro de <template>.
+         app.js los copia para cada fila, nota o ramo. -->
+
+    <template id="moldeEvaluacion">
+        <div class="fila fila-evaluacion" role="row">
+            <span role="cell" class="celda-nombre">
+                <input class="evaluacion-nombre" type="text" placeholder="Nombre" aria-label="Nombre de la evaluación" autocomplete="off" maxlength="60">
+                <button class="boton-icono evaluacion-eliminar" type="button" aria-label="Eliminar evaluación">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+                </button>
+            </span>
+            <span role="cell" class="centro">
+                <input class="evaluacion-ponderacion campo-borde mono" type="text" inputmode="numeric" placeholder="?" aria-label="Porcentaje que vale" autocomplete="off" maxlength="3">
+            </span>
+            <span role="cell" class="celda-notas">
+                <span class="notas-lista"></span>
+                <span class="pendiente">pendiente</span>
+            </span>
+            <span role="cell" class="derecha mono evaluacion-promedio">—</span>
+        </div>
+    </template>
+
+    <template id="moldeNota">
+        <button class="nota mono" type="button"></button>
+    </template>
+
+    <template id="moldeRamoLista">
+        <li class="item-ramo">
+            <button class="item-ramo-abrir" type="button">
+                <span class="item-ramo-nombre"></span>
+                <span class="item-ramo-promedio mono"></span>
+            </button>
+            <button class="boton-icono item-ramo-eliminar" type="button">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                <span class="confirmar-texto">¿Borrar?</span>
+            </button>
+        </li>
+    </template>
+
+</body>
+</html>
