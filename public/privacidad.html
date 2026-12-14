@@ -20,23 +20,24 @@
 
         <h2>Con cuenta guardamos</h2>
         <ul>
-            <li>Tu correo y tu clave cifrada (nunca guardamos la clave tal cual).</li>
+            <li>Tu correo y un hash de tu clave con bcrypt; no guardamos la clave original.</li>
             <li>Tus ramos, evaluaciones, porcentajes y notas.</li>
             <li>Cuántas veces usaste la IA cada día (para el límite diario), sin el contenido.</li>
             <li>Una cookie de sesión para que no tengas que entrar a cada rato.</li>
         </ul>
 
         <h2>PDFs y la IA</h2>
-        <p>Los PDFs que subes se leen en memoria y <strong>no se guardan</strong>. Para leerlos sacamos su texto y lo enviamos a la IA de NVIDIA, que ordena los datos y nos devuelve una propuesta. Nada se guarda hasta que tú lo confirmas.</p>
+        <p>El PDF se procesa en memoria en nuestro servidor y no guardamos el archivo. Para generar una propuesta, extraemos su texto y lo enviamos a la API de NVIDIA. Nada se guarda en tu cuenta hasta que lo confirmes.</p>
         <p>La IA solo extrae datos; los cálculos de notas los hace siempre la calculadora.</p>
+        <p><strong>No subas documentos que identifiquen a una persona.</strong> Los términos de NVIDIA API Trial restringen el envío de información personal identificable salvo que el servicio lo permita expresamente. Elimina del archivo nombres, RUT, correo y número de matrícula. Revisa los <a href="https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf" target="_blank" rel="noopener noreferrer">términos vigentes de NVIDIA API Trial</a>.</p>
 
         <h2>Borrar tu cuenta</h2>
         <p>Entra, toca <strong>Mi cuenta → Borrar mi cuenta</strong> y confirma con tu clave. Se borran tu correo, tus ramos, tus notas y tu historial de uso de IA, y se cierran tus sesiones. No se puede deshacer.</p>
 
-        <h2>No hacemos</h2>
+        <h2>Uso de datos</h2>
         <ul>
-            <li>No vendemos ni compartimos tus datos.</li>
-            <li>No usamos publicidad ni rastreadores.</li>
+            <li>No vendemos tus datos ni usamos publicidad o rastreadores.</li>
+            <li>Al usar la IA, compartimos con NVIDIA el texto extraído del PDF para procesarlo.</li>
         </ul>
     </main>
 </body>
