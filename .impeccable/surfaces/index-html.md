@@ -1,26 +1,34 @@
 ---
-version: 1
+version: 2
 slug: "index-html"
 primary_target: "index.html"
-related_targets: []
+related_targets: ["public/style.css", "public/app.js"]
 ---
 
-# Surface: index.html (calculadora de notas)
+# Surface: calculadora principal
 
-Scope: the whole app, one page. Mode: Operate.
-Audience/job: Chilean university students on phone or laptop; add courses, evaluation groups with weights, grades; read presentation grade, exemption and the grade still needed.
-Constraints: static HTML/CSS/JS, localStorage, Spanish UI. Owner rejected the warm consumer-app build as too plain and ugly, and found the % field unclear.
+La dirección visual vigente está en `CLAUDE.MD`, Fase 1: **Tabla clara**. Este archivo reemplaza la guía inicial estilo Apple/Linear.
 
-## Direction contract
+Audience/job: estudiantes universitarios en Chile, principalmente en celular; registrar ramos, porcentajes y notas, y entender cuánto necesitan para aprobar o eximirse.
 
-THESIS: The category standard, played straight at the craft level of Apple's own apps, Notion and Linear: nothing invented, everything measured. Each course card answers first (Necesitas X / Aprobado / Eximido).
+## Contrato de diseño
 
-OWN-WORLD: Apple grouped-list grey ground (#f5f5f7), white inset groups with 14px radius and hairline borders, system font stack (SF / Segoe), tabular numerals, near-black ink with one measured grey for secondary text, a single blue for actions and focus, green/red only for pass/fail meaning. Linear-style hairlines and precise 4px spacing grid.
+- Una página clara, compacta y de una columna.
+- Fondo gris muy claro, superficies blancas, texto oscuro y líneas finas.
+- Una sola tinta azul para acciones; verde, ámbar y rojo solo comunican estados.
+- Números de notas en fuente monoespaciada y tabulares.
+- La respuesta aparece arriba: promedio, nota para aprobar y nota para eximirse.
+- Tabla simple con Evaluación, Vale, Notas y Prom; formulario único para agregar notas.
+- Interfaz en español de Chile. Primero móvil, ajustada desde 360 px y revisada a 390 px.
+- Inputs editables deben verse editables y tener un foco visible. Conserva controles grandes para toque y etiquetas accesibles.
+- Mantén el diseño sin decoración gratuita; movimiento corto y respetuoso de `prefers-reduced-motion`.
 
-STORY: The student sees each course status at a glance, taps a clearly bordered field, types a number, and the status updates instantly; the weight meter must land on 100%.
+## IA y confianza
 
-FIRST VIEWPORT: Large title "Mis ramos" with a short subtitle; single column (max 42rem) of course cards: name, status block, weight meter, an inset grouped list of evaluations (name, "Vale [30 %]" bordered field, grade chips with an add field, average), exam settings row. Primary action "Agregar ramo" as a filled blue button in a floating bottom bar.
+La IA propone extracción de datos; no calcula ni guarda sin confirmación. Informa junto a la acción que el texto del PDF se envía a NVIDIA y advierte que no se suban documentos con datos personales identificables.
 
-FORM: canon (standing exit, chosen by user in bolder round 2); seed:5bea3a906fd8142d. Signature: quiet, precise motion: chips and rows fade/scale in at 200ms ease-out, exits faster, status number cross-fades with 2px blur; press scale .97.
+## Criterios de acabado
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+- Mantén la página útil con cuenta y sin cuenta.
+- No cambies las reglas de cálculo sin actualizar `CLAUDE.MD`, los ejemplos y las pruebas.
+- Al terminar un cambio, informa archivos afectados, decisión visual, verificación y limitaciones.
