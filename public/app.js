@@ -328,7 +328,8 @@ function crearFila(ramo, evaluacion) {
         "Eliminar evaluación",
         "Confirmar: eliminar evaluación y sus notas",
         async () => {
-            await intentar(almacen.eliminarEvaluacion(evaluacion.id));
+            const resultado = await intentar(almacen.eliminarEvaluacion(evaluacion.id));
+            if (resultado === null) return; // si el servidor falla, no ocultamos una fila que sigue guardada
             fila.remove();
             actualizarCalculos(ramo);
         },
