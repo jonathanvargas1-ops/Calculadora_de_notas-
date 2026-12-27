@@ -222,6 +222,12 @@ select {
     color: var(--peligro);
 }
 
+.ayuda {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--texto-tenue);
+}
+
 /* ---------- Vista vacía ---------- */
 
 .vacio {
@@ -861,11 +867,6 @@ a {
 .evaluacion-ponderacion:placeholder-shown {
     border-color: var(--aviso);
     background: var(--aviso-suave);
-}
-
-#botonExamen[data-falta="true"] {
-    border-color: var(--aviso);
-    color: var(--aviso);
 }
 
 /* ---------- Página de privacidad ---------- */

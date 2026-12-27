@@ -9,6 +9,7 @@ import {
     leerNota,
     leerNumero,
     leerPonderacion,
+    leerExamen,
     formatearNota,
     redondear,
     promedioEvaluacion,
@@ -17,10 +18,11 @@ import {
 import { Almacen } from "./almacen.js";
 import { iniciarPwa } from "./pwa.js";
 
-const TIEMPO_CONFIRMAR = 3000; // ms que dura el "¿seguro?" antes de volver atrás
-
 // ---------- Estado ----------
-const almacen = new Almacen();
+const almacen = new Almacen(() => {
+    // El navegador no deja usar sessionStorage: los datos quedan solo en memoria
+    document.getElementById("textoDatos").textContent = "Tus datos se borran al cerrar o recargar";
+});
 let ramoActualId = almacen.leerRamoActual();
 // Última evaluación elegida en "Agregar nota", por ramo
 const evaluacionElegida = new Map();
@@ -61,28 +63,41 @@ function textoNota(numero) {
     return formatearNota(numero);
 }
 
-// Botón que se usa en dos toques: el primero pide confirmación,
-// el segundo ejecuta la acción. Vuelve atrás solo a los 3 segundos.
+// Botón que se usa en dos toques: el primero pide confirmación, el segundo ejecuta la acción.
+// Queda esperando sin límite de tiempo (con teclado o lector de pantalla 3 segundos no alcanzan)
+// y se cancela al tocar otra parte, cambiar el foco o apretar Escape.
+let cancelarConfirmacion = null;
+
 function confirmarEnDosToques(boton, etiquetaNormal, etiquetaConfirmar, accion) {
-    let temporizador;
+    const armar = (armado) => {
+        boton.dataset.confirmar = String(armado);
+        boton.setAttribute("aria-label", armado ? etiquetaConfirmar : etiquetaNormal);
+        cancelarConfirmacion = armado ? () => armar(false) : null;
+    };
     boton.setAttribute("aria-label", etiquetaNormal);
-    boton.addEventListener("click", (evento) => {
-        evento.stopPropagation();
+    boton.addEventListener("click", () => {
         if (boton.dataset.confirmar === "true") {
-            clearTimeout(temporizador);
-            boton.dataset.confirmar = "false";
-            boton.setAttribute("aria-label", etiquetaNormal);
+            armar(false);
+            ocultarAviso();
             accion();
             return;
         }
-        boton.dataset.confirmar = "true";
-        boton.setAttribute("aria-label", etiquetaConfirmar);
-        temporizador = setTimeout(() => {
-            boton.dataset.confirmar = "false";
-            boton.setAttribute("aria-label", etiquetaNormal);
-        }, TIEMPO_CONFIRMAR);
+        cancelarConfirmacion?.();
+        armar(true);
+        // Dentro de un diálogo el aviso queda tapado; ahí el propio botón dice "¿Borrar?"
+        if (!boton.closest("dialog")) mostrarAviso("Toca de nuevo para borrar.");
+    });
+    boton.addEventListener("blur", () => {
+        if (boton.dataset.confirmar === "true") armar(false);
     });
 }
+
+document.addEventListener("pointerdown", (evento) => {
+    if (!evento.target.closest?.('[data-confirmar="true"]')) cancelarConfirmacion?.();
+});
+document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape") cancelarConfirmacion?.();
+});
 
 // Pequeño desenfoque cuando cambia un número grande (se nota que cambió)
 function animarCambio(elemento) {
@@ -132,6 +147,7 @@ function dibujarTodo() {
 
 function dibujarFilas(ramo) {
     filasEvaluaciones.replaceChildren(...ramo.evaluaciones.map((evaluacion) => crearFila(ramo, evaluacion)));
+    mostrarErrorGrupo($("errorPonderacion"), camposPonderacion());
 }
 
 // Todo lo que cambia cuando cambia una nota o un %: cuadros, total, promedios y select.
@@ -156,15 +172,18 @@ function dibujarCuadro(nombre, estado, valor, pie) {
 }
 
 function dibujarResultados(r) {
+    // Si los % no suman 100, falta o sobra algo: ningún resultado es definitivo
+    const pie = (texto) => (r.sumaCorrecta ? texto : "por ahora");
+
     // ---- Promedio ----
     if (r.etapa === "sin-datos") {
         dibujarCuadro("Promedio", "sin-datos", "—", "sin notas aún");
     } else if (r.etapa === "en-curso") {
         dibujarCuadro("Promedio", "ok", textoNota(r.promedioActual), r.porcentajeEvaluado + "% evaluado");
     } else if (r.notaFinal !== null) {
-        dibujarCuadro("Promedio", "ok", textoNota(r.notaFinal), "nota final");
+        dibujarCuadro("Promedio", "ok", textoNota(r.notaFinal), r.sumaCorrecta ? "nota final" : "provisional");
     } else {
-        dibujarCuadro("Promedio", "ok", textoNota(r.presentacion), "presentación");
+        dibujarCuadro("Promedio", "ok", textoNota(r.presentacion), r.sumaCorrecta ? "presentación" : "provisional");
     }
 
     // ---- Aprobar ----
@@ -175,11 +194,11 @@ function dibujarResultados(r) {
     } else if (aprobar.estado === "necesita") {
         dibujarCuadro("Aprobar", "necesita", textoNota(aprobar.nota), aprobar.donde === "examen" ? "en el examen" : "en lo pendiente");
     } else if (aprobar.estado === "logrado") {
-        dibujarCuadro("Aprobar", "logrado", "✓", terminado && r.notaFinal !== null ? "aprobado" : "ya apruebas");
+        dibujarCuadro("Aprobar", "logrado", "✓", pie(terminado && r.notaFinal !== null ? "aprobado" : "ya apruebas"));
     } else if (aprobar.nota !== null) {
-        dibujarCuadro("Aprobar", "imposible", textoNota(aprobar.nota), "no alcanza");
+        dibujarCuadro("Aprobar", "imposible", textoNota(aprobar.nota), pie("no alcanza"));
     } else {
-        dibujarCuadro("Aprobar", "imposible", "✗", "reprobado");
+        dibujarCuadro("Aprobar", "imposible", "✗", pie("reprobado"));
     }
 
     // ---- Eximirte ----
@@ -192,11 +211,11 @@ function dibujarResultados(r) {
     } else if (eximirse.estado === "necesita") {
         dibujarCuadro("Eximirse", "necesita", textoNota(eximirse.nota), "para " + meta);
     } else if (eximirse.estado === "logrado") {
-        dibujarCuadro("Eximirse", "logrado", "✓", terminado ? "eximido" : "ya te eximes");
+        dibujarCuadro("Eximirse", "logrado", "✓", pie(terminado ? "eximido" : "ya te eximes"));
     } else if (eximirse.nota !== null) {
-        dibujarCuadro("Eximirse", "imposible", textoNota(eximirse.nota), "no alcanza");
+        dibujarCuadro("Eximirse", "imposible", textoNota(eximirse.nota), pie("no alcanza"));
     } else {
-        dibujarCuadro("Eximirse", "imposible", "✗", "vas a examen");
+        dibujarCuadro("Eximirse", "imposible", "✗", pie("vas a examen"));
     }
 
     $("textoResultados").textContent = textoBajoCuadros(r);
@@ -207,6 +226,10 @@ function textoBajoCuadros(r) {
         return r.sumaPonderaciones === 0
             ? "Agrega tus evaluaciones con su % y tus notas."
             : "Agrega tus notas para ver cuánto te falta.";
+    }
+    if (!r.sumaCorrecta) {
+        const diferencia = 100 - r.sumaPonderaciones;
+        return "Resultado provisional: " + (diferencia > 0 ? "falta agregar un " + diferencia : "sobra un " + -diferencia) + "% en la tabla.";
     }
     if (r.etapa === "en-curso") {
         const colores = r.examen.activo ? "Lo de verde y amarillo es" : "Lo verde es";
@@ -258,6 +281,9 @@ function dibujarExamen(ramo) {
     ponerValor($("examenEximicion"), textoCampoNota(examen.eximicion));
     ponerValor($("examenPonderacion"), leerNumero(examen.ponderacion) === null ? "" : String(leerNumero(examen.ponderacion)));
     ponerValor($("examenNota"), textoCampoNota(examen.nota));
+    for (const { campo } of camposExamen) {
+        if (document.activeElement !== campo) marcarCampo(campo, "", $("errorExamen"), camposExamen.map((c) => c.campo));
+    }
     actualizarBotonExamen(ramo);
 }
 
@@ -268,13 +294,37 @@ function textoCampoNota(valor) {
 }
 
 function actualizarBotonExamen(ramo) {
-    const ponderacion = leerNumero(ramo.examen.ponderacion);
-    // Si el examen está activo pero sin %, se marca para completarlo a mano (se calcula con 30% mientras)
-    const falta = ramo.examen.activo && ponderacion === null;
-    botonExamen.dataset.falta = falta ? "true" : "false";
-    botonExamen.textContent = !ramo.examen.activo ? "Examen · no" : falta ? "Examen · falta %" : "Examen · " + ponderacion + "%";
+    const examen = leerExamen(ramo.examen);
+    botonExamen.textContent = examen.activo ? "Examen · " + examen.ponderacion + "%" : "Examen · no";
+
+    // Con un campo vacío se calcula con el valor típico: hay que decirlo
+    const usados = [];
+    if (leerNumero(ramo.examen.eximicion) === null) usados.push(textoCampoNota(examen.eximicion) + " para eximirte");
+    if (leerNumero(ramo.examen.ponderacion) === null) usados.push(examen.ponderacion + "% de examen");
+    $("ayudaExamen").textContent = "Como está vacío, se usa " + usados.join(" y ") + ".";
+    $("ayudaExamen").hidden = !examen.activo || usados.length === 0;
 }
 
+// Marca un campo como válido o inválido. Si no sirve, explica por qué y qué valor se sigue usando.
+// "grupo" son los campos que comparten el mismo texto de error.
+function marcarCampo(campo, error, textoError, grupo) {
+    campo.setAttribute("aria-invalid", error ? "true" : "false");
+    campo.dataset.error = error;
+    if (error) campo.setAttribute("aria-describedby", textoError.id);
+    else campo.removeAttribute("aria-describedby");
+    mostrarErrorGrupo(textoError, grupo);
+}
+
+function mostrarErrorGrupo(textoError, grupo) {
+    const conError = [...grupo].find((campo) => campo.dataset.error);
+    const texto = conError ? conError.dataset.error : "";
+    if (textoError.textContent !== texto) textoError.textContent = texto;
+    textoError.hidden = !texto;
+}
+
+function camposPonderacion() {
+    return filasEvaluaciones.querySelectorAll(".evaluacion-ponderacion");
+}
 
 // =========================================================
 // Filas de la tabla
@@ -287,7 +337,7 @@ function crearFila(ramo, evaluacion) {
     const campoNombre = fila.querySelector(".evaluacion-nombre");
     const campoPonderacion = fila.querySelector(".evaluacion-ponderacion");
     campoNombre.value = evaluacion.nombre;
-    campoPonderacion.value = evaluacion.ponderacion ? String(evaluacion.ponderacion) : "";
+    campoPonderacion.value = String(evaluacion.ponderacion);
 
     campoNombre.addEventListener("input", () => {
         almacen.editarEvaluacion(evaluacion.id, { nombre: campoNombre.value });
@@ -298,9 +348,10 @@ function crearFila(ramo, evaluacion) {
         const texto = campoPonderacion.value.trim();
         const numero = leerPonderacion(texto);
         const valido = texto === "" || numero !== null;
-        campoPonderacion.setAttribute("aria-invalid", valido ? "false" : "true");
+        const usado = evaluacion.ponderacion === "" ? "" : " Se sigue usando " + evaluacion.ponderacion + "%.";
+        marcarCampo(campoPonderacion, valido ? "" : "El % va de 0 a 100, sin decimales." + usado, $("errorPonderacion"), camposPonderacion());
         if (!valido) return; // no guardamos algo inválido
-        almacen.editarEvaluacion(evaluacion.id, { ponderacion: numero ?? 0 });
+        almacen.editarEvaluacion(evaluacion.id, { ponderacion: numero ?? "" });
         actualizarCalculos(ramo);
     });
 
@@ -311,6 +362,7 @@ function crearFila(ramo, evaluacion) {
         () => {
             almacen.eliminarEvaluacion(evaluacion.id);
             fila.remove();
+            mostrarErrorGrupo($("errorPonderacion"), camposPonderacion());
             actualizarCalculos(ramo);
         },
     );
@@ -435,21 +487,23 @@ examenActivo.addEventListener("change", () => {
 
 // Los tres campos del examen se manejan igual
 const camposExamen = [
-    { campo: $("examenEximicion"), propiedad: "eximicion", leer: leerNota },
+    { campo: $("examenEximicion"), propiedad: "eximicion", leer: leerNota, rango: "La nota para eximirte va de 1,0 a 7,0." },
     { campo: $("examenPonderacion"), propiedad: "ponderacion", leer: (texto) => {
         const numero = leerPonderacion(texto);
         return numero !== null && numero > 0 && numero < 100 ? numero : null;
-    } },
-    { campo: $("examenNota"), propiedad: "nota", leer: leerNota },
+    }, rango: "El % del examen va de 1 a 99, sin decimales." },
+    { campo: $("examenNota"), propiedad: "nota", leer: leerNota, rango: "La nota del examen va de 1,0 a 7,0." },
 ];
 
-for (const { campo, propiedad, leer } of camposExamen) {
+for (const { campo, propiedad, leer, rango } of camposExamen) {
     campo.addEventListener("input", () => {
         const ramo = ramoActual();
         const texto = campo.value.trim();
         const numero = texto === "" ? null : leer(texto);
         const valido = texto === "" || numero !== null;
-        campo.setAttribute("aria-invalid", valido ? "false" : "true");
+        const anterior = leerExamen(ramo.examen)[propiedad];
+        const usado = anterior === null ? "" : " Se sigue usando " + (propiedad === "ponderacion" ? anterior + "%" : textoCampoNota(anterior)) + ".";
+        marcarCampo(campo, valido ? "" : rango + usado, $("errorExamen"), camposExamen.map((c) => c.campo));
         if (!valido) return;
         almacen.editarRamo(ramo.id, { examen: { [propiedad]: numero ?? "" } });
         actualizarBotonExamen(ramo);
@@ -555,7 +609,11 @@ function mostrarAviso(texto) {
     aviso.textContent = texto;
     aviso.hidden = false;
     clearTimeout(temporizadorAviso);
-    temporizadorAviso = setTimeout(() => (aviso.hidden = true), 5000);
+    temporizadorAviso = setTimeout(ocultarAviso, 5000);
+}
+
+function ocultarAviso() {
+    $("aviso").hidden = true;
 }
 
 iniciarPwa({ mostrarAviso });

@@ -197,3 +197,19 @@ ChatGPT revisó el proyecto el 14-12-2026. Sus puntos sobre IA, servidor y base 
 
 Además se corrigió un error que nadie había visto: por la coma flotante, cerca de 2 de cada 1.000 promedios
 terminados en 5 bajaban una décima (4.65 → 4.6). Arreglado en `redondear`, con test.
+
+### Segunda revisión de ChatGPT (27-12-2026, commit 59573fc)
+
+Se comprobaron sus 6 hallazgos ejecutando el código; todos eran reales.
+
+- [x] Si los % no suman 100, los cuadros dicen "provisional" / "por ahora". El cálculo no cambió.
+- [x] Un % o un dato de examen inválido explica el rango y qué valor se sigue usando.
+- [x] Con campos de examen vacíos se avisa que se usa 5,0 y 30%.
+- [x] Si el navegador bloquea `sessionStorage`, arriba dice "se borran al cerrar o recargar".
+- [x] El % en 0 se distingue de un % sin escribir (`""` en el modelo de datos).
+- [x] Borrar en dos toques ya no vence a los 3 segundos; se cancela tocando fuera o con Escape.
+- [x] El iPad también muestra "Instalar app" (falta confirmarlo en uno real).
+- [ ] **Decisión del dueño:** la nota necesaria apunta a 4,0 exacto, pero la nota final se redondea (3,95 → 4,0).
+      Por eso a veces se pide una o más décimas de más, y con presentación 2,7 y examen 30% dice "no alcanza"
+      aunque un 7,0 da 3,99 → 4,0. No cambiar la regla 3 sin su respuesta.
+- Idea para después: simulador de escenarios ("¿y si me saco un…?").

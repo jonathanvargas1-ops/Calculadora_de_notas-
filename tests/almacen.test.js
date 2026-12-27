@@ -54,10 +54,20 @@ test("datos dañados: parte de cero en vez de fallar", () => {
     assert.deepEqual(new Almacen().ramos, []);
 });
 
-test("si el navegador bloquea sessionStorage, funciona en memoria", () => {
+test("% sin escribir y % en 0 no son lo mismo", () => {
+    const almacen = new Almacen();
+    const ramo = almacen.crearRamo();
+    almacen.crearEvaluacion(ramo.id);
+    almacen.editarEvaluacion(almacen.crearEvaluacion(ramo.id).id, { ponderacion: 0 });
+    assert.deepEqual(new Almacen().ramos[0].evaluaciones.map((evaluacion) => evaluacion.ponderacion), ["", 0]);
+});
+
+test("si el navegador bloquea sessionStorage, funciona en memoria y avisa", () => {
     const bloqueado = () => { throw new Error("bloqueado"); };
     globalThis.sessionStorage = { getItem: bloqueado, setItem: bloqueado };
-    const almacen = new Almacen();
+    let avisos = 0;
+    const almacen = new Almacen(() => avisos++);
+    assert.equal(avisos, 1);
     almacen.crearRamo({ nombre: "Física" });
     assert.equal(almacen.ramos[0].nombre, "Física");
 });

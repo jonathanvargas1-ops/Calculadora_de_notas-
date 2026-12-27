@@ -24,7 +24,7 @@
 
         <!-- Barra de arriba: avisa que nada queda guardado -->
         <div class="barra-superior">
-            <span>Tus datos se borran al cerrar</span>
+            <span id="textoDatos">Tus datos se borran al cerrar</span>
             <button id="botonInstalar" class="boton-enlace" type="button" hidden>Instalar app</button>
         </div>
 
@@ -91,6 +91,8 @@
                 </div>
             </section>
 
+            <p id="errorPonderacion" class="error" role="alert" hidden></p>
+
             <!-- Formulario único para agregar notas -->
             <form id="formularioNota" class="agregar-nota" novalidate>
                 <p class="agregar-nota-titulo">Agregar nota</p>
@@ -131,6 +133,8 @@
                         <input id="examenNota" class="campo-borde mono" type="text" inputmode="decimal" placeholder="—" title="Escríbela si ya diste el examen" autocomplete="off" maxlength="4">
                     </label>
                 </div>
+                <p id="errorExamen" class="error" role="alert" hidden></p>
+                <p id="ayudaExamen" class="ayuda" hidden></p>
             </section>
         </section>
 
@@ -149,7 +153,7 @@
         <button id="botonNuevoRamo" class="boton boton-principal boton-ancho" type="button">+ Nuevo ramo</button>
     </dialog>
 
-    <!-- Aviso flotante (instalación de la app) -->
+    <!-- Aviso flotante (instalar la app, confirmar un borrado) -->
     <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 

@@ -5,7 +5,9 @@ let pedidoInstalacion = null;
 
 const yaInstalada = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 // En iPhone/iPad no existe el aviso automático: se explica cómo hacerlo a mano.
-const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+// El iPad se presenta como un Mac: se distingue porque tiene pantalla táctil.
+const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 export function iniciarPwa({ mostrarAviso }) {
     if ("serviceWorker" in navigator && location.protocol !== "file:") {

@@ -31,11 +31,13 @@ function leer(clave) {
     }
 }
 
+// Devuelve false si el navegador no dejó escribir
 function escribir(clave, texto) {
     try {
         sessionStorage.setItem(clave, texto);
+        return true;
     } catch {
-        // sin sessionStorage seguimos en memoria
+        return false;
     }
 }
 
@@ -47,7 +49,8 @@ function normalizarRamo(ramo) {
         evaluaciones: (Array.isArray(ramo.evaluaciones) ? ramo.evaluaciones : []).map((evaluacion) => ({
             id: String(evaluacion.id || crearId("e")),
             nombre: String(evaluacion.nombre ?? ""),
-            ponderacion: Number(evaluacion.ponderacion) || 0,
+            // "" = todavía sin escribir (para el cálculo vale 0); 0 = el usuario escribió 0
+            ponderacion: evaluacion.ponderacion === "" ? "" : Number(evaluacion.ponderacion) || 0,
             notas: (Array.isArray(evaluacion.notas) ? evaluacion.notas : [])
                 .filter((nota) => Number.isFinite(Number(nota.valor)))
                 .map((nota) => ({ id: String(nota.id || crearId("n")), valor: Number(nota.valor) })),
@@ -66,12 +69,15 @@ function leerRamos() {
 }
 
 export class Almacen {
-    constructor() {
+    // alFallar: se llama si los datos quedan solo en memoria (se perderían al recargar)
+    constructor(alFallar = () => {}) {
+        this.alFallar = alFallar;
         this.ramos = leerRamos();
+        this.guardar(); // así se sabe desde el inicio si el navegador deja escribir
     }
 
     guardar() {
-        escribir(CLAVE_RAMOS, JSON.stringify(this.ramos));
+        if (!escribir(CLAVE_RAMOS, JSON.stringify(this.ramos))) this.alFallar();
     }
 
     // ---------- Ramo que se está viendo ----------
@@ -115,7 +121,7 @@ export class Almacen {
     crearEvaluacion(ramoId) {
         const ramo = this.ramos.find((r) => r.id === ramoId);
         if (!ramo) return null;
-        const evaluacion = { id: crearId("e"), nombre: "", ponderacion: 0, notas: [] };
+        const evaluacion = { id: crearId("e"), nombre: "", ponderacion: "", notas: [] };
         ramo.evaluaciones.push(evaluacion);
         this.guardar();
         return evaluacion;
