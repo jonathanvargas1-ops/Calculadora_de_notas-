@@ -1,7 +1,7 @@
 ---
 version: 2
 slug: "index-html"
-primary_target: "index.html"
+primary_target: "public/index.html"
 related_targets: ["public/style.css", "public/app.js"]
 ---
 
@@ -22,10 +22,6 @@ Audience/job: estudiantes universitarios en Chile, principalmente en celular; re
 - Interfaz en español de Chile. Primero móvil, ajustada desde 360 px y revisada a 390 px.
 - Inputs editables deben verse editables y tener un foco visible. Conserva controles grandes para toque y etiquetas accesibles.
 - Mantén el diseño sin decoración gratuita; movimiento corto y respetuoso de `prefers-reduced-motion`.
-
-## IA y confianza
-
-La IA propone extracción de datos; no calcula ni guarda sin confirmación. Informa junto a la acción que el texto del PDF se envía a NVIDIA y advierte que no se suban documentos con datos personales identificables.
 
 ## Criterios de acabado
 

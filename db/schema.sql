@@ -31,21 +31,13 @@ CREATE TABLE IF NOT EXISTS notas (
   id            SERIAL PRIMARY KEY,
   evaluacion_id INTEGER NOT NULL REFERENCES evaluaciones(id) ON DELETE CASCADE,
   valor         NUMERIC(2,1) NOT NULL CHECK (valor BETWEEN 1.0 AND 7.0),
-  etiqueta      TEXT            -- ej. "Control 2" (útil para la IA)
-);
-
-CREATE TABLE IF NOT EXISTS usos_ia (
-  id         SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-  tipo       TEXT NOT NULL CHECK (tipo IN ('programa', 'notas')),
-  creado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+  etiqueta      TEXT            -- ej. "Control 2"
 );
 
 -- Índices para las consultas que filtran por dueño
 CREATE INDEX IF NOT EXISTS idx_ramos_usuario ON ramos (usuario_id);
 CREATE INDEX IF NOT EXISTS idx_evaluaciones_ramo ON evaluaciones (ramo_id);
 CREATE INDEX IF NOT EXISTS idx_notas_evaluacion ON notas (evaluacion_id);
-CREATE INDEX IF NOT EXISTS idx_usos_ia_usuario_fecha ON usos_ia (usuario_id, creado_en);
 
 -- Sesiones de login (la usa connect-pg-simple)
 CREATE TABLE IF NOT EXISTS sesiones (

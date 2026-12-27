@@ -1,0 +1,18 @@
+# Publicación en Render (plan gratis). La base va aparte (Neon): la gratuita de Render se borra al mes.
+services:
+  - type: web
+    name: calculadora-notas
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run db:esquema
+    startCommand: npm start
+    healthCheckPath: /salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # se escribe a mano en Render; nunca en el repo

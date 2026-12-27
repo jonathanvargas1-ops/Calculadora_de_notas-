@@ -14,7 +14,6 @@ import {
     validar,
 } from "../validacion.js";
 import * as datos from "../ramosDatos.js";
-import { esquemaAplicarPropuesta } from "../ia/esquemas.js";
 
 const rutas = Router();
 
@@ -69,14 +68,6 @@ rutas.patch("/ramos/:id", conId(async (req, res, id) => {
 rutas.delete("/ramos/:id", conId(async (req, res, id) => {
     if (!(await datos.eliminarRamo(req.usuarioId, id))) return res.status(404).json(NO_ENCONTRADO);
     res.json({ ok: true });
-}));
-
-// Guarda una propuesta de la IA que el usuario ya revisó y confirmó.
-rutas.post("/ramos/:id/aplicar-propuesta", conId(async (req, res, id) => {
-    const propuesta = validar(esquemaAplicarPropuesta, req.body);
-    const ramo = await enTransaccion((cliente) => datos.aplicarPropuesta(cliente, req.usuarioId, id, propuesta));
-    if (!ramo) return res.status(404).json(NO_ENCONTRADO);
-    res.json({ ramo });
 }));
 
 // ---------- Evaluaciones ----------

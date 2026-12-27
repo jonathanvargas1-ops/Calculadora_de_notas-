@@ -7,13 +7,15 @@ import { config } from "./config.js";
 // NUMERIC llega como texto desde pg ("5.5"); lo convertimos a número de JS.
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (valor) => (valor === null ? null : Number(valor)));
 
-const usarSsl = config.enProduccion && !/localhost|127\.0\.0\.1/.test(config.urlBaseDatos);
+// En producción la conexión va cifrada y se verifica el certificado (así nadie se hace pasar por la base).
+// DATABASE_CA: certificado del hosting, si no lo firma una entidad pública.
+// DATABASE_SSL=no: solo para redes privadas del hosting que no usan SSL.
+const usarSsl = config.enProduccion && config.sslBaseDatos !== "no" && !/localhost|127\.0\.0\.1/.test(config.urlBaseDatos);
 
 export const pool = new pg.Pool({
     connectionString: config.urlBaseDatos,
     max: 10,
-    // Los hostings administrados suelen exigir SSL
-    ssl: usarSsl ? { rejectUnauthorized: false } : undefined,
+    ssl: usarSsl ? { rejectUnauthorized: true, ...(config.caBaseDatos ? { ca: config.caBaseDatos } : {}) } : undefined,
 });
 
 pool.on("error", (error) => {

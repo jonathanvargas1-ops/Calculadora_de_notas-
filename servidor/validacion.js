@@ -38,6 +38,10 @@ export const esquemaPonderacion = z
         return numero;
     });
 
+// % del examen: de 1 a 99. Un 0 o un 100 no tienen sentido y se toman como "vacío"
+// (igual que la interfaz, que no los guarda).
+export const esquemaPonderacionExamen = esquemaPonderacion.transform((numero) => (numero === 0 || numero === 100 ? null : numero));
+
 // Campo opcional del examen: "" o null significan "vacío".
 const vacioANull = (esquema) =>
     z.union([z.literal(""), z.null(), esquema]).transform((valor) => (valor === "" ? null : valor));
@@ -47,7 +51,7 @@ const textoCorto = (maximo) => z.string().trim().max(maximo);
 export const esquemaExamen = z.object({
     activo: z.boolean().optional(),
     eximicion: vacioANull(esquemaNota).optional(),
-    ponderacion: vacioANull(esquemaPonderacion).optional(),
+    ponderacion: vacioANull(esquemaPonderacionExamen).optional(),
     nota: vacioANull(esquemaNota).optional(),
 });
 
@@ -79,7 +83,7 @@ export const esquemaEvaluacionCambios = z
     })
     .refine((cambios) => Object.keys(cambios).length > 0, "No hay cambios");
 
-// Un ramo completo (para crear con todo adentro: ejemplo, subir ramos locales, IA)
+// Un ramo completo (para crear con todo adentro: ejemplo, subir ramos locales)
 export const esquemaRamoNuevo = z.object({
     nombre: textoCorto(120).default(""),
     examen: esquemaExamen.optional(),

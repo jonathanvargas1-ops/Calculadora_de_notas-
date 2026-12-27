@@ -1,7 +1,7 @@
 // =========================================================
 // Calculadora de notas · interfaz y eventos
 // Los cálculos viven en calculos.js; los datos en almacen.js.
-// Regla: nunca innerHTML con datos del usuario o de la IA (solo textContent).
+// Regla: nunca innerHTML con datos del usuario (solo textContent).
 // =========================================================
 
 import {
@@ -15,8 +15,7 @@ import {
     NOTA_APROBACION,
 } from "./calculos.js";
 import { examenVacio } from "./almacen.js";
-import { iniciarCuenta, usuario, abrirEntrar } from "./cuenta.js";
-import { iniciarIa, dibujarInfoPrograma } from "./ia.js";
+import { iniciarCuenta } from "./cuenta.js";
 import { iniciarPwa } from "./pwa.js";
 
 const CLAVE_RAMO_ACTUAL = "calculadora-notas-ramo-actual";
@@ -74,6 +73,9 @@ function confirmarEnDosToques(boton, etiquetaNormal, etiquetaConfirmar, accion) 
         evento.stopPropagation();
         if (boton.dataset.confirmar === "true") {
             clearTimeout(temporizador);
+            // Se desarma antes de actuar: si la acción falla, el botón no queda pidiendo confirmación
+            boton.dataset.confirmar = "false";
+            boton.setAttribute("aria-label", etiquetaNormal);
             accion();
             return;
         }
@@ -146,7 +148,6 @@ export function dibujarTodo() {
     dibujarFilas(ramo);
     dibujarExamen(ramo);
     actualizarCalculos(ramo);
-    dibujarInfoPrograma(ramo);
 }
 
 function dibujarFilas(ramo) {
@@ -362,7 +363,7 @@ function crearChipNota(ramo, evaluacion, nota, esNueva) {
 
     const nombre = textoNota(nota.valor) + (nota.etiqueta ? " (" + nota.etiqueta + ")" : "");
     confirmarEnDosToques(chip, "Nota " + nombre + ". Toca para borrar", "Confirmar: borrar nota " + nombre, async () => {
-        await intentar(almacen.eliminarNota(nota.id));
+        if ((await intentar(almacen.eliminarNota(nota.id))) === null) return; // falló: la nota sigue guardada
         const fila = chip.closest(".fila-evaluacion");
         dibujarNotasFila(fila, ramo, evaluacion);
         actualizarCalculos(ramo);
@@ -514,7 +515,7 @@ function dibujarListaRamos() {
             "Eliminar " + (ramo.nombre.trim() || "ramo sin nombre"),
             "Confirmar: eliminar " + (ramo.nombre.trim() || "ramo sin nombre") + " con todas sus notas",
             async () => {
-                await intentar(almacen.eliminarRamo(ramo.id));
+                if ((await intentar(almacen.eliminarRamo(ramo.id))) === null) return; // falló: el ramo sigue guardado
                 if (ramo.id === ramoActualId) ramoActualId = null;
                 dibujarListaRamos();
                 dibujarTodo();
@@ -603,7 +604,6 @@ export function mostrarAviso(texto, esError = false) {
 
 async function iniciar() {
     iniciarPwa({ mostrarAviso });
-    iniciarIa({ usuario, abrirEntrar, ramoActual, almacenActual, elegirRamo, mostrarAviso });
     await iniciarCuenta({ usarAlmacen, almacenActual, mostrarAviso });
     // Esperamos dos cuadros antes de activar las animaciones,
     // así lo que ya estaba guardado no "aparece" con animación al cargar.

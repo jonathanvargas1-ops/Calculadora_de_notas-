@@ -25,22 +25,28 @@ function soloMismoOrigen(req, res, next) {
     return res.status(403).json({ error: "Origen no permitido." });
 }
 
-// Los pedidos que cambian datos deben venir en JSON (o multipart para PDFs).
+// Los pedidos que cambian datos deben venir en JSON.
 // Un formulario de otro sitio no puede mandar JSON sin permiso del navegador: corta ataques CSRF.
 function exigirJson(req, res, next) {
     if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-    if (req.is("application/json") || req.is("multipart/form-data")) return next();
+    if (req.is("application/json")) return next();
     if (!req.headers["content-length"] || req.headers["content-length"] === "0") {
         if (req.method === "DELETE" || req.path.endsWith("/logout")) return next();
     }
     return res.status(415).json({ error: "Formato no soportado." });
 }
 
-export async function crearApp({ ia = true } = {}) {
+export async function crearApp() {
     const app = express();
     app.disable("x-powered-by");
     // Detrás del proxy del hosting (Render/Railway) para que "secure" y la IP funcionen.
     if (config.enProduccion) app.set("trust proxy", 1);
+    // El hosting pregunta aquí si el servidor está vivo (por dentro usa http: va antes del cambio a https)
+    app.get("/salud", (req, res) => res.json({ ok: true }));
+    // En producción todo va por HTTPS: si alguien entra por http, se le manda a https.
+    if (config.enProduccion) {
+        app.use((req, res, next) => (req.secure ? next() : res.redirect(308, "https://" + req.get("host") + req.originalUrl)));
+    }
 
     app.use(
         helmet({
@@ -97,10 +103,6 @@ export async function crearApp({ ia = true } = {}) {
     api.use("/auth/login", limiteAuth);
     api.use("/auth", rutasAuth);
 
-    if (ia) {
-        const { default: rutasIa } = await import("./rutas/ia.js");
-        api.use("/ia", requiereLogin, rutasIa);
-    }
     api.use(requiereLogin, rutasRamos);
 
     api.use((req, res) => res.status(404).json({ error: "No encontrado." }));
@@ -124,15 +126,12 @@ export async function crearApp({ ia = true } = {}) {
         let estado = error.estado || error.status || error.statusCode || 500;
         let mensaje = "Algo salió mal. Intenta de nuevo en un momento.";
         if (error.publico) mensaje = error.message;
-        else if (error.type === "entity.too.large" || error.code === "LIMIT_FILE_SIZE") {
+        else if (error.type === "entity.too.large") {
             estado = 413;
-            mensaje = "El archivo es demasiado grande (máximo 10 MB).";
+            mensaje = "Son demasiados datos para enviarlos de una vez.";
         } else if (error.type === "entity.parse.failed") {
             estado = 400;
             mensaje = "Datos no válidos.";
-        } else if (error.name === "MulterError") {
-            estado = 400;
-            mensaje = "No se pudo leer el archivo. Sube un solo PDF.";
         }
         if (estado >= 500) {
             console.error("[error]", req.method, req.path, error.code || "", error.message);
@@ -146,7 +145,7 @@ export async function crearApp({ ia = true } = {}) {
 // Arranca solo si se ejecuta directo (node servidor/index.js), no al importarlo en tests.
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     revisarConfig();
-    const app = await crearApp({ ia: true });
+    const app = await crearApp();
     app.listen(config.puerto, () => {
         console.log("Calculadora de notas en http://localhost:" + config.puerto);
     });

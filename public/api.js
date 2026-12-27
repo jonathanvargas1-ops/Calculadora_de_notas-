@@ -13,19 +13,16 @@ export class ErrorApi extends Error {
 const SIN_CONEXION = "No hay conexión con el servidor. Revisa tu internet.";
 
 export async function pedir(metodo, ruta, cuerpo, opciones = {}) {
-    const esArchivo = cuerpo instanceof FormData;
     let respuesta;
     try {
         respuesta = await fetch("/api" + ruta, {
             method: metodo,
             credentials: "same-origin",
-            headers: cuerpo === undefined || esArchivo ? {} : { "Content-Type": "application/json" },
-            body: cuerpo === undefined ? undefined : esArchivo ? cuerpo : JSON.stringify(cuerpo),
+            headers: cuerpo === undefined ? {} : { "Content-Type": "application/json" },
+            body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
             keepalive: opciones.keepalive || false,
-            signal: opciones.signal,
         });
-    } catch (error) {
-        if (error.name === "AbortError") throw error;
+    } catch {
         throw new ErrorApi(SIN_CONEXION, 0);
     }
 
@@ -62,20 +59,4 @@ export const ramosApi = {
     eliminarEvaluacion: (id) => pedir("DELETE", "/evaluaciones/" + encodeURIComponent(id)),
     crearNota: (evaluacionId, datos) => pedir("POST", "/evaluaciones/" + encodeURIComponent(evaluacionId) + "/notas", datos),
     eliminarNota: (id) => pedir("DELETE", "/notas/" + encodeURIComponent(id)),
-    aplicarPropuesta: (ramoId, propuesta) => pedir("POST", "/ramos/" + encodeURIComponent(ramoId) + "/aplicar-propuesta", propuesta),
-};
-
-// ---------- IA (Fase 3) ----------
-export const iaApi = {
-    programa: (archivo, signal) => {
-        const formulario = new FormData();
-        formulario.append("pdf", archivo);
-        return pedir("POST", "/ia/programa", formulario, { signal });
-    },
-    notas: (archivo, ramoId, signal) => {
-        const formulario = new FormData();
-        formulario.append("pdf", archivo);
-        formulario.append("ramoId", ramoId);
-        return pedir("POST", "/ia/notas", formulario, { signal });
-    },
 };

@@ -13,9 +13,9 @@ export const config = {
     puerto: numero("PORT", 3000),
     urlBaseDatos: process.env.DATABASE_URL || "",
     secretoSesion: process.env.SESSION_SECRET || "",
-    claveNvidia: process.env.NVIDIA_API_KEY || "",
-    modeloNvidia: process.env.NVIDIA_MODEL || "nvidia/nemotron-3-ultra-550b-a55b",
-    limiteDiarioIa: numero("IA_LIMITE_DIARIO", 10),
+    // Conexión cifrada a la base en producción (ver db.js)
+    sslBaseDatos: process.env.DATABASE_SSL || "",
+    caBaseDatos: (process.env.DATABASE_CA || "").replace(/\\n/g, "\n"),
     // Dominio propio para CORS (ej. https://misnotas.cl). Vacío = solo mismo origen.
     origenPermitido: process.env.ORIGEN_PERMITIDO || "",
 };
@@ -28,6 +28,5 @@ export function revisarConfig() {
         if (enProduccion) problemas.push("SESSION_SECRET debe tener al menos 32 caracteres");
         else console.warn("Aviso: SESSION_SECRET es corto o falta (solo aceptable en desarrollo).");
     }
-    if (!config.claveNvidia) console.warn("Aviso: falta NVIDIA_API_KEY; la función de IA no estará disponible.");
     if (problemas.length) throw new Error("Configuración incompleta: " + problemas.join("; "));
 }

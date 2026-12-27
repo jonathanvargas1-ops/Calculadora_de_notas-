@@ -2,7 +2,7 @@
 // Los datos de la API (/api) NUNCA se guardan en caché: siempre se piden en línea.
 
 // Cambiar la versión al publicar cambios en los archivos estáticos
-const VERSION = "calculadora-v2";
+const VERSION = "calculadora-v3";
 
 const ARCHIVOS = [
     "/",
@@ -14,7 +14,6 @@ const ARCHIVOS = [
     "/api.js",
     "/calculos.js",
     "/cuenta.js",
-    "/ia.js",
     "/pwa.js",
     "/manifest.json",
     "/iconos/icono.svg",

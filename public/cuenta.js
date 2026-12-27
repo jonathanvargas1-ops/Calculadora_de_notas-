@@ -12,10 +12,6 @@ let usuarioActual = null;
 let modoRegistro = false;
 let app = null; // { usarAlmacen, almacenActual, mostrarAviso }
 
-export function usuario() {
-    return usuarioActual;
-}
-
 // ---------- Barra de cuenta ----------
 
 function dibujarBarra() {
@@ -37,7 +33,7 @@ $("botonCuenta").addEventListener("click", () => {
 
 // ---------- Entrar / crear cuenta ----------
 
-export function abrirEntrar(registro = false, mensaje = "") {
+function abrirEntrar(registro = false, mensaje = "") {
     cambiarModo(registro);
     $("formularioCuenta").reset();
     mostrarErrorCuenta(mensaje);
@@ -77,11 +73,17 @@ $("formularioCuenta").addEventListener("submit", async (evento) => {
         const respuesta = modoRegistro ? await cuenta.registro(email, clave) : await cuenta.login(email, clave);
         usuarioActual = respuesta.usuario;
         $("dialogoEntrar").close();
-        await entrarConCuenta();
     } catch (error) {
         mostrarErrorCuenta(error.message);
+        return;
     } finally {
         boton.disabled = false;
+    }
+    // El diálogo ya se cerró: si falla la carga de los ramos, el error va en el aviso de abajo
+    try {
+        await entrarConCuenta();
+    } catch (error) {
+        app.mostrarAviso(error.message, true);
     }
 });
 

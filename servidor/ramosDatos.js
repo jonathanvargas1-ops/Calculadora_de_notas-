@@ -208,37 +208,3 @@ export async function eliminarNota(usuarioId, notaId) {
     );
     return rowCount > 0;
 }
-
-// ---------- Aplicar una propuesta de la IA ya confirmada por el usuario ----------
-
-export async function aplicarPropuesta(cliente, usuarioId, ramoId, propuesta) {
-    // Bloqueamos el ramo y verificamos que sea del usuario
-    const { rows } = await cliente.query("SELECT id FROM ramos WHERE id = $1 AND usuario_id = $2 FOR UPDATE", [ramoId, usuarioId]);
-    if (!rows[0]) return null;
-
-    if (propuesta.tipo === "programa") {
-        if (propuesta.nombre) {
-            await cliente.query("UPDATE ramos SET nombre = $2 WHERE id = $1", [ramoId, propuesta.nombre]);
-        }
-        if (propuesta.examen) {
-            await cliente.query(
-                "UPDATE ramos SET examen_activo = $2, examen_eximicion = $3, examen_ponderacion = $4 WHERE id = $1",
-                [ramoId, propuesta.examen.activo, propuesta.examen.eximicion ?? null, propuesta.examen.ponderacion ?? null],
-            );
-        }
-        await insertarEvaluaciones(cliente, ramoId, propuesta.evaluaciones.map((e) => ({ ...e, notas: [] })));
-    } else {
-        // Cada nota debe ir a una evaluación de ESTE ramo
-        const ids = [...new Set(propuesta.notas.map((nota) => nota.evaluacionId))];
-        const validas = await cliente.query("SELECT id FROM evaluaciones WHERE ramo_id = $1 AND id = ANY($2::int[])", [ramoId, ids]);
-        if (validas.rows.length !== ids.length) return null;
-        for (const nota of propuesta.notas) {
-            await cliente.query("INSERT INTO notas (evaluacion_id, valor, etiqueta) VALUES ($1, $2, $3)", [
-                nota.evaluacionId,
-                nota.valor,
-                nota.etiqueta || null,
-            ]);
-        }
-    }
-    return obtenerRamo(usuarioId, ramoId, cliente);
-}

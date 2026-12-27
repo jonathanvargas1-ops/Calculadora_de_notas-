@@ -2,9 +2,10 @@
 // Se saltan si no hay base configurada. Borran los usuarios de prueba al terminar.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { elegirBaseDePruebas } from "./base-pruebas.js";
 
 process.env.NODE_ENV = "test";
-const hayBase = Boolean(process.env.DATABASE_URL);
+const hayBase = elegirBaseDePruebas();
 const DOMINIO_PRUEBA = "@prueba.calculadora.test";
 
 let servidor;
@@ -42,7 +43,7 @@ before(async () => {
     if (!hayBase) return;
     const { crearApp } = await import("../servidor/index.js");
     ({ pool } = await import("../servidor/db.js"));
-    const app = await crearApp({ ia: false });
+    const app = await crearApp();
     await new Promise((resolver) => {
         servidor = app.listen(0, resolver);
     });

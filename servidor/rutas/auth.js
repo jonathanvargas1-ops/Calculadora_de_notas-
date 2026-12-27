@@ -82,7 +82,7 @@ rutas.get("/yo", async (req, res) => {
     res.json({ usuario: usuarioPublico(rows[0]) });
 });
 
-// Borrar la cuenta y TODO lo asociado (ramos, evaluaciones, notas y usos de IA caen en cascada).
+// Borrar la cuenta y TODO lo asociado (ramos, evaluaciones y notas caen en cascada).
 // Pide la clave otra vez para que nadie lo haga por accidente.
 rutas.delete("/cuenta", requiereLogin, async (req, res) => {
     const { clave } = validar(z.object({ clave: z.string().min(1, "Escribe tu clave para confirmar") }), req.body);

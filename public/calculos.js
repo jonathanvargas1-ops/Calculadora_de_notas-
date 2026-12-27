@@ -4,7 +4,7 @@
 //
 // Funciones puras: no tocan el DOM ni guardan nada.
 // Las usa el navegador (app.js) y los tests (node --test).
-// La IA nunca calcula notas: todo cálculo vive aquí.
+// Todo cálculo de notas vive aquí y en ningún otro lugar.
 // =========================================================
 
 export const NOTA_MINIMA = 1.0;
@@ -47,9 +47,11 @@ export function leerPonderacion(texto) {
     return numero;
 }
 
-// Redondea a un decimal (4.45 -> 4.5)
+// Redondea a un decimal (4.45 -> 4.5).
+// El 1e-9 corrige errores de coma flotante: un 4.65 exacto puede llegar como 4.6499999999
+// y sin esto bajaría a 4.6 (o un 3.95 a 3.9, que cambia aprobado por reprobado).
 export function redondear(numero) {
-    return Math.round((numero + Number.EPSILON) * 10) / 10;
+    return Math.round(numero * 10 + 1e-9) / 10;
 }
 
 // Redondea hacia arriba a un decimal (4.41 -> 4.5).

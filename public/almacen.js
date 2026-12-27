@@ -266,14 +266,6 @@ export class AlmacenRemoto {
         evaluacion.notas = evaluacion.notas.filter((nota) => nota.id !== notaId);
     }
 
-    // Reemplaza un ramo con la versión que devolvió el servidor (después de aplicar una propuesta de la IA)
-    reemplazarRamo(ramoNuevo) {
-        const indice = this.ramos.findIndex((ramo) => ramo.id === ramoNuevo.id);
-        if (indice === -1) this.ramos.push(ramoNuevo);
-        else this.ramos[indice] = ramoNuevo;
-        return ramoNuevo;
-    }
-
     cancelarPendiente(clave) {
         const pendiente = this.pendientes.get(clave);
         if (pendiente) clearTimeout(pendiente.temporizador);

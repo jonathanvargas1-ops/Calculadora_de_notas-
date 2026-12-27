@@ -145,6 +145,15 @@ test("% que suman más de 100 también avisan", () => {
     assert.equal(r.sumaCorrecta, false);
 });
 
+test("redondeo: los errores de coma flotante no quitan una décima", () => {
+    // Promedio exacto 4.65: antes daba 4.6
+    const ramo = { evaluaciones: [{ ponderacion: 100, notas: [6.7, 2.9, 3.3, 5.7].map((valor) => ({ valor })) }], examen: { activo: false } };
+    assert.equal(calcularRamo(ramo).presentacion, 4.7);
+    // Examen: 1.0 × 25% + 2.8 × 75% = 2.35
+    const conExamen = { evaluaciones: [{ ponderacion: 100, notas: [{ valor: 1 }] }], examen: { activo: true, eximicion: 5, ponderacion: 75, nota: 2.8 } };
+    assert.equal(calcularRamo(conExamen).notaFinal, 2.4);
+});
+
 test("leerNota acepta coma y punto, rechaza fuera de rango", () => {
     assert.equal(leerNota("5,5"), 5.5);
     assert.equal(leerNota("5.5"), 5.5);
