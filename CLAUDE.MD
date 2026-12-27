@@ -147,9 +147,9 @@ Ver "Sin IA" en la sección 1.
 
 ### Fase 6 · Publicación en GitHub Pages
 
-1. [ ] En GitHub: Settings → Pages → Source: **GitHub Actions** (una sola vez).
-2. [ ] Subir a `main`: los tests corren y la página se publica sola.
-3. [ ] Probar la dirección publicada con el caso de prueba obligatorio.
+1. [x] En GitHub: Settings → Pages → Source: **GitHub Actions** (una sola vez).
+2. [x] Subir a `main`: los tests corren y la página se publica sola.
+3. [x] Probar la dirección publicada con el caso de prueba obligatorio (27-12-2026, en Chrome).
 4. [ ] Instalar la app en un Android y un iPhone reales.
 
 (Publicar en Play Store o App Store queda para después.)
@@ -178,7 +178,7 @@ Ver "Sin IA" en la sección 1.
 - [x] Fases 2 y 3 · Cuentas e IA — descartadas y retiradas del código.
 - [x] Fase 4 · Seguridad.
 - [x] Fase 5 · PWA — Chrome la marca instalable y abre sin conexión.
-- [ ] Fase 6 · Publicación — configuración lista; faltan los pasos de la Fase 6.
+- [ ] Fase 6 · Publicación — en línea en https://jonathanvargas1-ops.github.io/Calculadora_de_notas-/ · falta instalarla en celulares reales.
 
 ### Pendientes conocidos
 

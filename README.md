@@ -3,6 +3,8 @@
 Calcula tus notas universitarias con la **escala chilena** (1.0 a 7.0, se aprueba con 4.0):
 promedio actual, nota que te falta para aprobar y para eximirte del examen.
 
+**Úsala aquí:** https://jonathanvargas1-ops.github.io/Calculadora_de_notas-/
+
 <img src="docs/captura.png" alt="Ramo de ejemplo con promedio 4.5, aprobar 1.9 y eximirte 6.9" width="320">
 
 ## Funciones
