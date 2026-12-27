@@ -14,17 +14,14 @@ import {
     promedioEvaluacion,
     NOTA_APROBACION,
 } from "./calculos.js";
-import { examenVacio } from "./almacen.js";
-import { iniciarCuenta } from "./cuenta.js";
+import { Almacen } from "./almacen.js";
 import { iniciarPwa } from "./pwa.js";
 
-const CLAVE_RAMO_ACTUAL = "calculadora-notas-ramo-actual";
 const TIEMPO_CONFIRMAR = 3000; // ms que dura el "¿seguro?" antes de volver atrás
 
 // ---------- Estado ----------
-// El almacén se elige al iniciar (con o sin cuenta). Mientras, uno vacío.
-let almacen = { ramos: [] };
-let ramoActualId = null;
+const almacen = new Almacen();
+let ramoActualId = almacen.leerRamoActual();
 // Última evaluación elegida en "Agregar nota", por ramo
 const evaluacionElegida = new Map();
 
@@ -73,7 +70,6 @@ function confirmarEnDosToques(boton, etiquetaNormal, etiquetaConfirmar, accion) 
         evento.stopPropagation();
         if (boton.dataset.confirmar === "true") {
             clearTimeout(temporizador);
-            // Se desarma antes de actuar: si la acción falla, el botón no queda pidiendo confirmación
             boton.dataset.confirmar = "false";
             boton.setAttribute("aria-label", etiquetaNormal);
             accion();
@@ -114,28 +110,12 @@ function ponerValor(campo, valor) {
     campo.value = valor;
 }
 
-// Avisa un error de guardado (lo usa el modo con cuenta)
-function avisarError(error) {
-    console.error(error);
-    window.dispatchEvent(new CustomEvent("error-guardado", { detail: error }));
-}
-
-// Ejecuta una acción del almacén y avisa si falla
-async function intentar(promesa) {
-    try {
-        return await promesa;
-    } catch (error) {
-        avisarError(error);
-        return null;
-    }
-}
-
 
 // =========================================================
 // Dibujar
 // =========================================================
 
-export function dibujarTodo() {
+function dibujarTodo() {
     const hayRamos = almacen.ramos.length > 0;
     vistaVacia.hidden = hayRamos;
     vistaRamo.hidden = !hayRamos;
@@ -310,7 +290,7 @@ function crearFila(ramo, evaluacion) {
     campoPonderacion.value = evaluacion.ponderacion ? String(evaluacion.ponderacion) : "";
 
     campoNombre.addEventListener("input", () => {
-        intentar(almacen.editarEvaluacion(evaluacion.id, { nombre: campoNombre.value }));
+        almacen.editarEvaluacion(evaluacion.id, { nombre: campoNombre.value });
         dibujarSelect(ramo);
     });
 
@@ -320,7 +300,7 @@ function crearFila(ramo, evaluacion) {
         const valido = texto === "" || numero !== null;
         campoPonderacion.setAttribute("aria-invalid", valido ? "false" : "true");
         if (!valido) return; // no guardamos algo inválido
-        intentar(almacen.editarEvaluacion(evaluacion.id, { ponderacion: numero ?? 0 }));
+        almacen.editarEvaluacion(evaluacion.id, { ponderacion: numero ?? 0 });
         actualizarCalculos(ramo);
     });
 
@@ -328,9 +308,8 @@ function crearFila(ramo, evaluacion) {
         fila.querySelector(".evaluacion-eliminar"),
         "Eliminar evaluación",
         "Confirmar: eliminar evaluación y sus notas",
-        async () => {
-            const resultado = await intentar(almacen.eliminarEvaluacion(evaluacion.id));
-            if (resultado === null) return; // si el servidor falla, no ocultamos una fila que sigue guardada
+        () => {
+            almacen.eliminarEvaluacion(evaluacion.id);
             fila.remove();
             actualizarCalculos(ramo);
         },
@@ -358,12 +337,11 @@ function crearChipNota(ramo, evaluacion, nota, esNueva) {
     const chip = moldeNota.content.firstElementChild.cloneNode(true);
     chip.textContent = textoNota(nota.valor);
     chip.dataset.roja = nota.valor < NOTA_APROBACION ? "true" : "false";
-    if (nota.etiqueta) chip.title = nota.etiqueta;
     if (esNueva) chip.classList.add("nota-nueva");
 
-    const nombre = textoNota(nota.valor) + (nota.etiqueta ? " (" + nota.etiqueta + ")" : "");
-    confirmarEnDosToques(chip, "Nota " + nombre + ". Toca para borrar", "Confirmar: borrar nota " + nombre, async () => {
-        if ((await intentar(almacen.eliminarNota(nota.id))) === null) return; // falló: la nota sigue guardada
+    const nombre = textoNota(nota.valor);
+    confirmarEnDosToques(chip, "Nota " + nombre + ". Toca para borrar", "Confirmar: borrar nota " + nombre, () => {
+        almacen.eliminarNota(evaluacion.id, nota.id);
         const fila = chip.closest(".fila-evaluacion");
         dibujarNotasFila(fila, ramo, evaluacion);
         actualizarCalculos(ramo);
@@ -377,13 +355,12 @@ function crearChipNota(ramo, evaluacion, nota, esNueva) {
 // =========================================================
 
 campoNombreRamo.addEventListener("input", () => {
-    intentar(almacen.editarRamo(ramoActualId, { nombre: campoNombreRamo.value }));
+    almacen.editarRamo(ramoActualId, { nombre: campoNombreRamo.value });
 });
 
-$("botonAgregarEvaluacion").addEventListener("click", async () => {
+$("botonAgregarEvaluacion").addEventListener("click", () => {
     const ramo = ramoActual();
-    const evaluacion = await intentar(almacen.crearEvaluacion(ramo.id, { nombre: "", ponderacion: 0 }));
-    if (!evaluacion) return;
+    const evaluacion = almacen.crearEvaluacion(ramo.id);
     const fila = crearFila(ramo, evaluacion);
     fila.classList.add("entrando");
     filasEvaluaciones.append(fila);
@@ -403,7 +380,7 @@ function limpiarErrorNota() {
     campoNota.setAttribute("aria-invalid", "false");
 }
 
-formularioNota.addEventListener("submit", async (evento) => {
+formularioNota.addEventListener("submit", (evento) => {
     evento.preventDefault(); // evita que la página se recargue
     const ramo = ramoActual();
     const evaluacion = ramo.evaluaciones.find((e) => e.id === selectEvaluacion.value);
@@ -418,8 +395,7 @@ formularioNota.addEventListener("submit", async (evento) => {
         return;
     }
 
-    const nota = await intentar(almacen.crearNota(evaluacion.id, { valor }));
-    if (!nota) return;
+    const nota = almacen.crearNota(evaluacion.id, valor);
     evaluacionElegida.set(ramo.id, evaluacion.id);
     const fila = filasEvaluaciones.querySelector('[data-id="' + CSS.escape(evaluacion.id) + '"]');
     if (fila) dibujarNotasFila(fila, ramo, evaluacion, nota.id);
@@ -444,7 +420,7 @@ botonExamen.addEventListener("click", () => {
     }
 });
 
-examenActivo.addEventListener("change", async () => {
+examenActivo.addEventListener("change", () => {
     const ramo = ramoActual();
     const cambios = { activo: examenActivo.checked };
     // Al activarlo por primera vez, dejamos los valores típicos escritos.
@@ -452,7 +428,7 @@ examenActivo.addEventListener("change", async () => {
         if (leerNumero(ramo.examen.eximicion) === null) cambios.eximicion = 5.0;
         if (leerNumero(ramo.examen.ponderacion) === null) cambios.ponderacion = 30;
     }
-    await intentar(almacen.editarRamo(ramo.id, { examen: cambios }));
+    almacen.editarRamo(ramo.id, { examen: cambios });
     dibujarExamen(ramo);
     actualizarCalculos(ramo);
 });
@@ -475,7 +451,7 @@ for (const { campo, propiedad, leer } of camposExamen) {
         const valido = texto === "" || numero !== null;
         campo.setAttribute("aria-invalid", valido ? "false" : "true");
         if (!valido) return;
-        intentar(almacen.editarRamo(ramo.id, { examen: { [propiedad]: numero ?? "" } }));
+        almacen.editarRamo(ramo.id, { examen: { [propiedad]: numero ?? "" } });
         actualizarBotonExamen(ramo);
         actualizarCalculos(ramo);
     });
@@ -486,9 +462,9 @@ for (const { campo, propiedad, leer } of camposExamen) {
 // Ramos: cambiar, crear, eliminar
 // =========================================================
 
-export function elegirRamo(id) {
+function elegirRamo(id) {
     ramoActualId = id;
-    localStorage.setItem(CLAVE_RAMO_ACTUAL, id);
+    almacen.recordarRamoActual(id);
     panelExamen.hidden = true;
     botonExamen.setAttribute("aria-expanded", "false");
     limpiarErrorNota();
@@ -514,8 +490,8 @@ function dibujarListaRamos() {
             item.querySelector(".item-ramo-eliminar"),
             "Eliminar " + (ramo.nombre.trim() || "ramo sin nombre"),
             "Confirmar: eliminar " + (ramo.nombre.trim() || "ramo sin nombre") + " con todas sus notas",
-            async () => {
-                if ((await intentar(almacen.eliminarRamo(ramo.id))) === null) return; // falló: el ramo sigue guardado
+            () => {
+                almacen.eliminarRamo(ramo.id);
                 if (ramo.id === ramoActualId) ramoActualId = null;
                 dibujarListaRamos();
                 dibujarTodo();
@@ -527,11 +503,8 @@ function dibujarListaRamos() {
     listaRamos.replaceChildren(...items);
 }
 
-async function crearRamoNuevo(datos = {}) {
-    const ramo = await intentar(almacen.crearRamo({ nombre: "", evaluaciones: [], examen: examenVacio(), ...datos }));
-    if (!ramo) return null;
-    elegirRamo(ramo.id);
-    return ramo;
+function crearRamoNuevo(datos) {
+    elegirRamo(almacen.crearRamo(datos).id);
 }
 
 $("botonCambiarRamo").addEventListener("click", () => {
@@ -539,13 +512,15 @@ $("botonCambiarRamo").addEventListener("click", () => {
     dialogoRamos.showModal();
 });
 
-$("botonNuevoRamo").addEventListener("click", async () => {
+$("botonNuevoRamo").addEventListener("click", () => {
     dialogoRamos.close();
-    if (await crearRamoNuevo()) campoNombreRamo.focus();
+    crearRamoNuevo();
+    campoNombreRamo.focus();
 });
 
-$("botonPrimerRamo").addEventListener("click", async () => {
-    if (await crearRamoNuevo()) campoNombreRamo.focus();
+$("botonPrimerRamo").addEventListener("click", () => {
+    crearRamoNuevo();
+    campoNombreRamo.focus();
 });
 
 // Ejemplo: el caso de prueba del proyecto, marcado como "ejemplo"
@@ -573,43 +548,20 @@ for (const dialogo of document.querySelectorAll("dialog")) {
 // Inicio
 // =========================================================
 
-// Cambia el almacén (lo usa el modo con cuenta) y vuelve a dibujar
-export async function usarAlmacen(nuevoAlmacen) {
-    await nuevoAlmacen.cargar(); // si falla, seguimos con el almacén anterior
-    almacen = nuevoAlmacen;
-    for (const dialogo of [dialogoRamos]) if (dialogo.open) dialogo.close();
-    panelExamen.hidden = true;
-    botonExamen.setAttribute("aria-expanded", "false");
-    const guardado = localStorage.getItem(CLAVE_RAMO_ACTUAL);
-    ramoActualId = almacen.ramos.some((r) => r.id === guardado) ? guardado : almacen.ramos[0]?.id ?? null;
-    selectEvaluacion.value = "";
-    campoNombreRamo.value = "";
-    dibujarTodo();
-}
-
-export function almacenActual() {
-    return almacen;
-}
-
 // Aviso flotante abajo (se va solo)
 let temporizadorAviso;
-export function mostrarAviso(texto, esError = false) {
+function mostrarAviso(texto) {
     const aviso = $("aviso");
     aviso.textContent = texto;
-    aviso.dataset.tipo = esError ? "error" : "ok";
     aviso.hidden = false;
     clearTimeout(temporizadorAviso);
-    temporizadorAviso = setTimeout(() => (aviso.hidden = true), esError ? 6000 : 3500);
+    temporizadorAviso = setTimeout(() => (aviso.hidden = true), 5000);
 }
 
-async function iniciar() {
-    iniciarPwa({ mostrarAviso });
-    await iniciarCuenta({ usarAlmacen, almacenActual, mostrarAviso });
-    // Esperamos dos cuadros antes de activar las animaciones,
-    // así lo que ya estaba guardado no "aparece" con animación al cargar.
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => document.body.classList.remove("sin-animacion"));
-    });
-}
-
-iniciar();
+iniciarPwa({ mostrarAviso });
+dibujarTodo();
+// Esperamos dos cuadros antes de activar las animaciones,
+// así lo que ya estaba escrito no "aparece" con animación al recargar.
+requestAnimationFrame(() => {
+    requestAnimationFrame(() => document.body.classList.remove("sin-animacion"));
+});

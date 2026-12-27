@@ -10,7 +10,7 @@ y sigue las fases en orden. Al terminar cada fase, actualiza la sección **Estad
 Aplicación web (y luego app instalable) para que estudiantes universitarios en Chile calculen
 sus notas con la **escala chilena** (1.0 a 7.0, se aprueba con 4.0).
 
-- El usuario crea una cuenta y guarda sus **ramos**. Cada ramo tiene **evaluaciones**
+- Es **abierta**: se entra y se usa, sin cuenta. El usuario anota sus **ramos**. Cada ramo tiene **evaluaciones**
   (controles, solemnes, laboratorios…) con su **ponderación** (%), y cada evaluación tiene **notas**.
 - La app calcula el promedio actual, la nota que falta para aprobar y si el estudiante se exime del examen.
 - Interfaz en **español de Chile**. Uso en celular y notebook por igual.
@@ -19,6 +19,13 @@ sus notas con la **escala chilena** (1.0 a 7.0, se aprueba con 4.0).
 
 > Los cálculos los hace siempre `public/calculos.js`: es determinista, no toca la pantalla y tiene tests.
 > Ninguna otra parte del código calcula notas.
+
+### Sin cuentas ni guardado (decisión del dueño, 27-12-2026)
+
+La app no guarda nada: los datos duran mientras la pestaña o la app está abierta, en un solo dispositivo.
+Por eso usa `sessionStorage` (aguanta recargar la página) y **no** `localStorage`, cookies ni servidor.
+No volver a agregar cuentas, base de datos ni guardado permanente sin que el dueño lo pida.
+El código con cuentas (Express + PostgreSQL) quedó en el commit `bcb74df`.
 
 ### Sin IA (decisión del dueño, 26-12-2026)
 
@@ -61,47 +68,22 @@ personales y NVIDIA puede usar el texto para mejorar sus modelos. El código que
 
 ## 3. Stack y arquitectura
 
-| Parte | Tecnología | Por qué |
-|---|---|---|
-| Frontend | HTML + CSS + JavaScript puro, **sin frameworks ni build** | Ya está hecho así; simple de mantener |
-| Backend | **Node.js + Express** | Sirve la página y la API |
-| Base de datos | **PostgreSQL** (librería `pg`, consultas parametrizadas) | Relacional, encaja con ramos → evaluaciones → notas |
-| Login | Sesiones con cookie `httpOnly` + contraseñas con **bcrypt** (o argon2id) | Simple y seguro |
-| Validación | **zod** en el servidor | Valida todo lo que entra |
-| Tests | `node:test` (incluido en Node) | Sin dependencias extra |
-
-### Estructura de carpetas
+HTML + CSS + JavaScript puro, **sin frameworks, sin build y sin dependencias**. Todo corre en el navegador.
+Se publica en **GitHub Pages**. Los tests usan `node:test`, incluido en Node.
 
 ```
-├── render.yaml           ← publicación en Render
-├── public/               ← frontend (lo sirve Express)
+├── .github/workflows/publicar.yml  ← corre los tests y publica public/ con cada cambio en main
+├── public/                         ← la página completa
 │   ├── index.html, privacidad.html, style.css
-│   ├── app.js            ← interfaz y eventos
-│   ├── cuenta.js         ← entrar, crear cuenta, salir, borrar
-│   ├── almacen.js        ← dónde viven los datos: navegador o servidor
-│   ├── api.js            ← llamadas fetch al backend
-│   ├── calculos.js       ← funciones puras de cálculo (compartidas con el servidor)
+│   ├── app.js                      ← interfaz y eventos
+│   ├── almacen.js                  ← los datos, en sessionStorage
+│   ├── calculos.js                 ← funciones puras de cálculo
 │   └── pwa.js, sw.js, manifest.json, iconos/
-├── servidor/
-│   ├── index.js          ← arranque de Express y seguridad
-│   ├── config.js, db.js, validacion.js, ramosDatos.js
-│   ├── rutas/            ← auth.js, ramos.js
-│   └── middleware/       ← requiereLogin.js, limites.js
-├── db/                   ← schema.sql, aplicar-esquema.js
-└── tests/                ← calculos.test.js, api.test.js, base-pruebas.js
+├── herramientas/servidor-local.js  ← para ver la página en el computador (npm start)
+└── tests/                          ← calculos.test.js, almacen.test.js
 ```
 
-### Variables de entorno (`.env.example`)
-
-```
-PORT=3000
-DATABASE_URL=postgres://usuario:clave@localhost:5432/calculadora_notas
-SESSION_SECRET=cambia-esto-por-un-texto-largo-y-aleatorio
-DATABASE_URL_PRUEBAS=   # base aparte para los tests (opcional en local)
-DATABASE_CA=            # solo producción, si el hosting lo pide
-DATABASE_SSL=           # "no" solo en redes privadas sin SSL
-NODE_ENV=development
-```
+GitHub Pages sirve la página en una subcarpeta: las rutas siempre **relativas** (`iconos/…`, nunca `/iconos/…`).
 
 ---
 
@@ -142,119 +124,35 @@ Tareas:
 **Listo cuando:** los tests pasan, el caso de prueba se ve bien en celular (390 px) y notebook,
 y todo lo que funcionaba antes sigue funcionando.
 
-### Fase 2 · Servidor, base de datos y usuarios
+### Fase 2 · Servidor, base de datos y usuarios — DESCARTADA
 
-1. Crear `package.json`, mover el frontend a `public/` y servirlo con Express.
-2. Crear `db/schema.sql`:
-
-```sql
-CREATE TABLE usuarios (
-  id            SERIAL PRIMARY KEY,
-  email         TEXT NOT NULL UNIQUE,
-  hash_clave    TEXT NOT NULL,
-  creado_en     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE ramos (
-  id                 SERIAL PRIMARY KEY,
-  usuario_id         INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-  nombre             TEXT NOT NULL,
-  examen_activo      BOOLEAN NOT NULL DEFAULT false,
-  examen_eximicion   NUMERIC(2,1) CHECK (examen_eximicion BETWEEN 1.0 AND 7.0),
-  examen_ponderacion INTEGER CHECK (examen_ponderacion BETWEEN 0 AND 100),
-  examen_nota        NUMERIC(2,1) CHECK (examen_nota BETWEEN 1.0 AND 7.0),
-  creado_en          TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE evaluaciones (
-  id          SERIAL PRIMARY KEY,
-  ramo_id     INTEGER NOT NULL REFERENCES ramos(id) ON DELETE CASCADE,
-  nombre      TEXT NOT NULL,
-  ponderacion INTEGER NOT NULL CHECK (ponderacion BETWEEN 0 AND 100),
-  orden       INTEGER NOT NULL DEFAULT 0
-);
-
-CREATE TABLE notas (
-  id            SERIAL PRIMARY KEY,
-  evaluacion_id INTEGER NOT NULL REFERENCES evaluaciones(id) ON DELETE CASCADE,
-  valor         NUMERIC(2,1) NOT NULL CHECK (valor BETWEEN 1.0 AND 7.0),
-  etiqueta      TEXT            -- ej. "Control 2"
-);
-```
-
-3. Login: registro, inicio y cierre de sesión. Contraseñas con bcrypt (costo ≥ 12).
-   Sesión en cookie `httpOnly`, `secure` en producción, `sameSite: "lax"`.
-4. API REST (todas bajo `/api`, todas protegidas con `requiereLogin` salvo auth):
-
-| Método | Ruta | Qué hace |
-|---|---|---|
-| POST | `/api/auth/registro` | Crea usuario |
-| POST | `/api/auth/login` | Inicia sesión |
-| POST | `/api/auth/logout` | Cierra sesión |
-| GET | `/api/auth/yo` | Usuario actual |
-| GET | `/api/ramos` | Lista de ramos del usuario, con evaluaciones y notas (misma forma del modelo de datos) |
-| POST | `/api/ramos` | Crea ramo |
-| PATCH | `/api/ramos/:id` | Edita nombre o examen |
-| DELETE | `/api/ramos/:id` | Elimina ramo |
-| POST | `/api/ramos/:id/evaluaciones` | Crea evaluación |
-| PATCH / DELETE | `/api/evaluaciones/:id` | Edita / elimina evaluación |
-| POST | `/api/evaluaciones/:id/notas` | Agrega nota |
-| DELETE | `/api/notas/:id` | Elimina nota |
-
-5. **Cada consulta filtra por el usuario de la sesión** (ej. `WHERE ramos.usuario_id = $1`).
-   Si alguien pide un id que no es suyo → responder 404 (no 403, para no revelar que existe).
-6. Frontend: pantallas de registro e inicio de sesión. `api.js` reemplaza a `localStorage`.
-7. **Modo sin cuenta:** quien no inicia sesión puede seguir usando la calculadora con `localStorage`.
-   Al crear cuenta, ofrecer "Subir mis ramos guardados en este dispositivo".
-
-**Listo cuando:** dos usuarios distintos no pueden ver ni tocar los datos del otro (probarlo),
-y el caso de prueba da los mismos resultados que en la Fase 1.
+Ver "Sin cuentas ni guardado" en la sección 1.
 
 ### Fase 3 · IA que lee PDFs — DESCARTADA
 
 Ver "Sin IA" en la sección 1.
 
-### Fase 4 · Seguridad (revisión completa antes de publicar)
+### Fase 4 · Seguridad
 
-Revisar y dejar funcionando:
-- [x] `helmet` activado y Content-Security-Policy sin `unsafe-inline` para scripts.
-- [x] Rate limiting en `/api/auth/*` (contra fuerza bruta) y límite general en `/api`.
-- [x] CORS cerrado: solo el dominio propio.
-- [x] Todas las consultas SQL parametrizadas (nunca concatenar texto del usuario).
-- [x] Todo `req.body`, `req.params` validado con zod / reglas antes de usarse.
+- [x] Content-Security-Policy en cada HTML: solo archivos del propio sitio, sin scripts en línea.
 - [x] Nunca usar `innerHTML` con datos del usuario (usar `textContent`).
-- [x] `.env` en `.gitignore`. Ninguna clave en el código ni en el frontend.
-- [x] Errores al usuario sin detalles internos. Logs sin contraseñas ni notas.
-- [x] Cookies `httpOnly`, `secure` en producción, `sameSite`.
-- [x] Prueba manual: usuario A no puede leer, editar ni borrar datos de usuario B (cambiando ids a mano).
-- [x] `npm audit` sin vulnerabilidades altas.
-- [x] Página de privacidad simple: qué se guarda (correo, ramos y notas) y cómo borrar la cuenta
-      (`DELETE /api/auth/cuenta`).
-- [x] HTTPS obligatorio en producción y certificado de PostgreSQL verificado.
-- [x] Los tests se niegan a correr contra una base remota (salvo `DATABASE_URL_PRUEBAS`).
+- [x] Sin dependencias, cookies ni rastreadores. Ninguna clave en el código. `.env` en `.gitignore`.
+- [x] El service worker guarda solo los archivos de la página y borra solo sus propias cachés
+      (en GitHub Pages todos los proyectos de una cuenta comparten dominio).
+- [x] Página de privacidad.
 
 ### Fase 5 · App instalable (PWA)
 
-1. `manifest.json` con nombre, íconos (192 y 512 px), colores de la paleta y `display: standalone`.
-2. `sw.js`: guardar en caché los archivos estáticos para que la página abra rápido y sin conexión
-   (los datos de la API siempre se piden en línea).
-3. Botón o aviso "Instalar app".
+`manifest.json`, `sw.js` (abre sin conexión; con internet siempre usa la versión nueva) y botón "Instalar app".
 
-**Listo cuando:** se puede instalar desde el navegador del celular y abre como app.
-(Publicar en Play Store o App Store queda para después.)
+### Fase 6 · Publicación en GitHub Pages
 
-### Fase 6 · Publicación
-
-Opción elegida por simple y gratis: **Render** (servidor) + **Neon** (PostgreSQL). La base gratuita de Render
-se borra al mes; la de Neon no vence. `render.yaml` ya trae la configuración.
-
-1. [ ] Crear la base en Neon y copiar su `DATABASE_URL`.
-2. [ ] En Render: New → Blueprint → este repositorio, y pegar `DATABASE_URL`. Las tablas se crean solas al publicar.
-3. [ ] Probar en producción: registro → crear ramo → notas → cálculos → borrar cuenta.
+1. [ ] En GitHub: Settings → Pages → Source: **GitHub Actions** (una sola vez).
+2. [ ] Subir a `main`: los tests corren y la página se publica sola.
+3. [ ] Probar la dirección publicada con el caso de prueba obligatorio.
 4. [ ] Instalar la app en un Android y un iPhone reales.
-5. [ ] Respaldo: el plan gratis de Neon solo permite volver 6 horas atrás. Con usuarios reales, programar un `pg_dump`.
 
-Límites del plan gratis: tras 15 minutos sin visitas el servidor se duerme y la primera visita tarda cerca de 1 minuto.
+(Publicar en Play Store o App Store queda para después.)
 
 ---
 
@@ -264,11 +162,10 @@ Límites del plan gratis: tras 15 minutos sin visitas el servidor se duerme y la
   (`ponderacion`, `notaNecesaria`, `evaluacionSugerida`).
 - Comentarios en español simple. Explicar el **porqué** cuando no es obvio.
 - Funciones cortas y reutilizables. No duplicar lógica: los cálculos viven solo en `calculos.js`.
-- Mantener siempre la forma del modelo de datos (`nombre`, `ponderacion`, `notas`, `examen`)
-  entre frontend y API.
+- Mantener siempre la forma del modelo de datos (`nombre`, `ponderacion`, `notas`, `examen`).
 - Textos de la interfaz en español de Chile, cortos y directos.
 - Datos de ejemplo siempre marcados como "ejemplo".
-- Después de cada cambio, correr `node --test` y probar a mano el caso de prueba obligatorio.
+- Después de cada cambio, correr `npm test` y probar a mano el caso de prueba obligatorio.
 
 ---
 
@@ -278,35 +175,25 @@ Límites del plan gratis: tras 15 minutos sin visitas el servidor se duerme y la
 
 - [x] Fase 1 · Tabla clara — `public/calculos.js` (puro) + `tests/calculos.test.js` (20 tests).
       Nota: la "nota necesaria" usa la suma real de % como base; con 100% da lo mismo que la fórmula de la regla 3.
-- [x] Fase 2 · Servidor, base de datos y usuarios — Express 5 + pg + sesiones en Postgres (tabla `sesiones`).
-      `bcryptjs` (costo 12). Extra: `POST /api/ramos/importar` (subir ramos del dispositivo).
-      `tests/api.test.js` (7 tests) prueba que A no puede tocar datos de B.
-      Comandos: `npm run dev`, `npm test`, `npm run db:esquema`.
-- [x] Fase 3 · IA — descartada y retirada del código. Las bases antiguas pueden conservar la tabla `usos_ia`, sin uso.
-- [x] Fase 4 · Seguridad — checklist completo arriba.
-      Nota: el registro responde 409 si el correo ya existe (revela que existe; se aceptó por claridad para el usuario).
-- [x] Fase 5 · PWA — `manifest.json`, `sw.js` (la API nunca se guarda en caché), `pwa.js` (botón "Instalar app").
-      Chrome la marca instalable y abre sin conexión. Al cambiar archivos estáticos, subir `VERSION` en `sw.js`.
-- [ ] Fase 6 · Publicación — `render.yaml` y `README.md` listos. Faltan los pasos de la Fase 6 (piden cuentas del dueño).
+- [x] Fases 2 y 3 · Cuentas e IA — descartadas y retiradas del código.
+- [x] Fase 4 · Seguridad.
+- [x] Fase 5 · PWA — Chrome la marca instalable y abre sin conexión.
+- [ ] Fase 6 · Publicación — configuración lista; faltan los pasos de la Fase 6.
 
 ### Pendientes conocidos
 
-- No hay "olvidé mi clave": requiere un servicio para enviar correos. Hoy, quien la olvida pierde el acceso.
 - Falta probar con un lector de pantalla y en celulares reales.
+- Si el celular cierra la app en segundo plano para ahorrar memoria, los datos se pueden perder.
 
 ---
 
 ## 7. Revisión externa (ChatGPT, PR #1) · verificada contra el código
 
-ChatGPT revisó el proyecto el 14-12-2026. Su apartado llegó cortado; esto es lo que quedó tras comprobar cada punto:
+ChatGPT revisó el proyecto el 14-12-2026. Sus puntos sobre IA, servidor y base de datos ya no aplican. Los vigentes:
 
 - [x] La nota se valida antes de redondear: 0.96 y 7.04 se rechazan.
-- [x] Si el servidor falla al borrar, el dato no desaparece de la pantalla (él lo arregló en evaluaciones; se extendió a notas y ramos).
-- [x] Certificado de PostgreSQL verificado, HTTPS obligatorio y tests lejos de producción.
-- [x] El % del examen va de 1 a 99 en la interfaz y en el servidor; un 0 o un 100 se toman como vacío.
+- [x] El % del examen va de 1 a 99 en la interfaz.
 - [x] Accesibilidad básica revisada en Chrome: contraste de textos, nombres de botones y campos, agregar notas con teclado, anchos de 320 a 1280 px.
-- [x] Sus puntos sobre IA ya no aplican.
-- [ ] Respaldos: ver Fase 6.
 
 Además se corrigió un error que nadie había visto: por la coma flotante, cerca de 2 de cada 1.000 promedios
 terminados en 5 bajaban una décima (4.65 → 4.6). Arreglado en `redondear`, con test.

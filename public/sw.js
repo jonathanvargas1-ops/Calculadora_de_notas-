@@ -1,25 +1,25 @@
-// Service worker: guarda los archivos de la página para que abra rápido y sin conexión.
-// Los datos de la API (/api) NUNCA se guardan en caché: siempre se piden en línea.
+// Service worker: guarda los archivos de la página para que abra sin conexión.
+// Solo guarda la página, nunca los ramos ni las notas.
 
-// Cambiar la versión al publicar cambios en los archivos estáticos
-const VERSION = "calculadora-v3";
+const PREFIJO = "calculadora-";
+const VERSION = PREFIJO + "v4"; // subirla si cambia la lista de ARCHIVOS
 
+// Rutas relativas: la página puede vivir en una subcarpeta (GitHub Pages)
 const ARCHIVOS = [
-    "/",
-    "/index.html",
-    "/privacidad.html",
-    "/style.css",
-    "/app.js",
-    "/almacen.js",
-    "/api.js",
-    "/calculos.js",
-    "/cuenta.js",
-    "/pwa.js",
-    "/manifest.json",
-    "/iconos/icono.svg",
-    "/iconos/icono-192.png",
-    "/iconos/icono-512.png",
-    "/iconos/apple-touch-icon.png",
+    "./",
+    "index.html",
+    "privacidad.html",
+    "style.css",
+    "app.js",
+    "almacen.js",
+    "calculos.js",
+    "pwa.js",
+    "manifest.json",
+    "iconos/icono.svg",
+    "iconos/icono-192.png",
+    "iconos/icono-512.png",
+    "iconos/icono-maskable-512.png",
+    "iconos/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (evento) => {
@@ -27,46 +27,33 @@ self.addEventListener("install", (evento) => {
     self.skipWaiting();
 });
 
-// Borra cachés de versiones anteriores
+// Borra cachés de versiones anteriores. Solo las de esta app: en GitHub Pages
+// todos los proyectos de una misma cuenta comparten dominio.
 self.addEventListener("activate", (evento) => {
     evento.waitUntil(
         caches.keys()
-            .then((claves) => Promise.all(claves.filter((clave) => clave !== VERSION).map((clave) => caches.delete(clave))))
+            .then((claves) => claves.filter((clave) => clave.startsWith(PREFIJO) && clave !== VERSION))
+            .then((viejas) => Promise.all(viejas.map((clave) => caches.delete(clave))))
             .then(() => self.clients.claim()),
     );
 });
 
+// Primero la red y, sin conexión, la copia guardada. Así nunca se mezclan
+// un HTML nuevo con un JavaScript viejo después de publicar un cambio.
 self.addEventListener("fetch", (evento) => {
     const pedido = evento.request;
-    const url = new URL(pedido.url);
-    // Solo GET del mismo sitio; la API y todo lo demás va directo a la red
-    if (pedido.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+    if (pedido.method !== "GET" || new URL(pedido.url).origin !== self.location.origin) return;
 
-    // Páginas: primero la red (para recibir actualizaciones); sin conexión, la copia guardada
-    if (pedido.mode === "navigate") {
-        evento.respondWith(
-            fetch(pedido)
-                .then((respuesta) => {
-                    const copia = respuesta.clone();
-                    if (respuesta.ok) caches.open(VERSION).then((cache) => cache.put(pedido, copia));
-                    return respuesta;
-                })
-                .catch(() => caches.match(pedido).then((guardada) => guardada || caches.match("/index.html"))),
-        );
-        return;
-    }
-
-    // Archivos estáticos: responde al tiro con la copia y la actualiza por detrás
     evento.respondWith(
         caches.open(VERSION).then(async (cache) => {
-            const guardada = await cache.match(pedido);
-            const desdeRed = fetch(pedido)
-                .then((respuesta) => {
-                    if (respuesta.ok) cache.put(pedido, respuesta.clone());
-                    return respuesta;
-                })
-                .catch(() => guardada);
-            return guardada || desdeRed;
+            try {
+                const respuesta = await fetch(pedido);
+                if (respuesta.ok) evento.waitUntil(cache.put(pedido, respuesta.clone()));
+                return respuesta;
+            } catch {
+                const guardada = await cache.match(pedido, { ignoreSearch: true });
+                return guardada || (pedido.mode === "navigate" ? cache.match("index.html") : Response.error());
+            }
         }),
     );
 });

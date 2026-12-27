@@ -25,6 +25,6 @@ Audience/job: estudiantes universitarios en Chile, principalmente en celular; re
 
 ## Criterios de acabado
 
-- Mantén la página útil con cuenta y sin cuenta.
+- Sin cuentas ni guardado: los datos duran mientras la app está abierta, y la página lo dice arriba.
 - No cambies las reglas de cálculo sin actualizar `CLAUDE.MD`, los ejemplos y las pruebas.
 - Al terminar un cambio, informa archivos afectados, decisión visual, verificación y limitaciones.

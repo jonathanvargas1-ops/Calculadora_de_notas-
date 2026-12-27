@@ -10,7 +10,7 @@ const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 export function iniciarPwa({ mostrarAviso }) {
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
         const registrar = () =>
-            navigator.serviceWorker.register("/sw.js").catch(() => {
+            navigator.serviceWorker.register("sw.js").catch(() => {
                 // sin service worker la página igual funciona (solo no abre sin conexión)
             });
         // Se registra después de cargar todo, para no competir con la carga de la página
